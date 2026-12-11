@@ -8,7 +8,7 @@ import { deleteBusiness, fetchReservations, fetchStats, reorderBusinesses, saveB
 import { LEVELS } from '../data/seed.js';
 import { LevelChip, Sheet, Toggle } from '../components/ui.jsx';
 import { ContentAdmin, RestAdmin } from './AdminContent.jsx';
-import KriolAdmin from './AdminKriol.jsx';
+import KriolAdmin, { KriolQuickBank } from './AdminKriol.jsx';
 
 export default function Admin() {
   const { session, isAdmin, dbStatus } = useApp();
@@ -100,14 +100,15 @@ function AdminPanel() {
       </header>
 
       {section === 'dashboard' && <>
-        <div className="seg">
-          {[['negocios', 'Negocios'], ['prioridades', 'Prioridades'], ['estadisticas', 'Estadísticas']].map(([id, label]) => (
+        <div className="seg four">
+          {[['negocios', 'Negocios'], ['prioridades', 'Prioridades'], ['estadisticas', 'Estadísticas'], ['diccionario', 'Diccionario']].map(([id, label]) => (
             <button key={id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>{label}</button>
           ))}
         </div>
         {tab === 'negocios' && <PriorityBoard businesses={businesses} onEdit={setEditing} />}
         {tab === 'prioridades' && <LevelsBoard businesses={businesses} />}
         {tab === 'estadisticas' && <Stats businesses={businesses} />}
+        {tab === 'diccionario' && <KriolQuickBank onOpenFull={() => setSection('kriol')} />}
       </>}
       {section === 'negocios' && <BusinessManager businesses={businesses} onEdit={setEditing} />}
       {section === 'contenido' && <ContentAdmin />}

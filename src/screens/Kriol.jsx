@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeftRight, BadgeCheck, BookOpen, Clock, Copy, Download, Languages, Maximize2, MessagesSquare, Mic, Phone, Search, Square, Star, Volume2, Wifi, WifiOff, X } from 'lucide-react';
 import { useApp } from '../context.js';
 import { useLocalState } from '../lib/store.js';
+import { logKriolMiss } from '../lib/api.js';
 import { KRIOL_CATEGORIES, KRIOL_ENTRIES } from '../data/kriol.js';
 import { KRIOL, SOURCE_LANGS, buildIndex, canListen, countSavedAudios, listen, saveAudiosOffline, searchEntries, speak, stopSpeaking, translate } from '../lib/kriol.js';
 import { EmptyState, PageHeader } from '../components/ui.jsx';
@@ -23,8 +24,10 @@ export default function Kriol({ query }) {
   const [saved, setSaved] = useLocalState('sax-kriol-saved', []);
   const [big, setBig] = useState(null);
 
-  const entries = useMemo(() => (catalog.kriolEntries?.length ? catalog.kriolEntries : KRIOL_ENTRIES).filter((e) => e.active !== false), [catalog.kriolEntries]);
-  const categories = useMemo(() => (catalog.kriolCategories?.length ? catalog.kriolCategories : KRIOL_CATEGORIES).filter((c) => c.active !== false).sort(byOrder), [catalog.kriolCategories]);
+  // Hasta que el diccionario esté en Supabase se usa el que viene con la app (no una copia vieja guardada).
+  const fromDb = catalog.kriolSource === 'supabase';
+  const entries = useMemo(() => (fromDb ? catalog.kriolEntries : KRIOL_ENTRIES).filter((e) => e.active !== false), [fromDb, catalog.kriolEntries]);
+  const categories = useMemo(() => (fromDb ? catalog.kriolCategories : KRIOL_CATEGORIES).filter((c) => c.active !== false).sort(byOrder), [fromDb, catalog.kriolCategories]);
 
   useEffect(() => () => stopSpeaking(), []);
 
@@ -89,6 +92,16 @@ function TranslatePane({ entries, src, saved, toggleSave, play, setBig }) {
   useEffect(() => { const id = setTimeout(() => setTerm(text), 250); return () => clearTimeout(id); }, [text]);
   useEffect(() => () => stopRef.current?.(), []);
 
+  // Si no encontramos la frase (o faltan palabras), se anota de forma anónima para que el admin la agregue.
+  const logged = useRef(new Set());
+  useEffect(() => {
+    const missing = result && (result.mode === 'none' || (result.mode === 'words' && result.pieces.some((p) => !p.out && !p.skip)));
+    const key = `${from}:${term.trim().toLowerCase()}`;
+    if (!missing || listening || !online || term.trim().length < 3 || logged.current.has(key)) return undefined;
+    const id = setTimeout(() => { logged.current.add(key); logKriolMiss(term, from); }, 2500);
+    return () => clearTimeout(id);
+  }, [result, term, from, listening, online]);
+
   const mic = () => {
     if (listening) { stopRef.current?.(); return; }
     if (!canListen()) { notify(t('Tu navegador no permite dictar por voz. Prueba con Chrome o Safari.')); return; }
@@ -114,7 +127,7 @@ function TranslatePane({ entries, src, saved, toggleSave, play, setBig }) {
   const entry = result?.entry;
   // La grabación solo corresponde si el resultado es exactamente la frase grabada (sin hueco rellenado).
   const audio = toKriol && entry?.audio && result.text === entry.kriol ? entry.audio : '';
-  const popular = useMemo(() => ['k-helo', 'k-tengk-yu', 'k-ou-moch', 'k-mi-no-andastan', 'k-wich-paat-di-biich-de', 'k-di-bil-pliiz']
+  const popular = useMemo(() => ['k-helo', 'k-tengk-yu', 'k-hou-moch', 'k-mi-no-andastan', 'k-wa-paat-di-biich-de', 'k-di-bil-pliiz']
     .map((id) => entries.find((e) => e.id === id)).filter(Boolean), [entries]);
 
   return (
@@ -168,7 +181,7 @@ function TranslatePane({ entries, src, saved, toggleSave, play, setBig }) {
         </div>
       )}
 
-      {result?.mode === 'none' && <p className="kriol-empty">{t('Aún no tenemos esa frase. Prueba con palabras más simples o mira las frases turísticas.')}</p>}
+      {result?.mode === 'none' && <p className="kriol-empty">{t('Aún no tenemos esa frase. Prueba con palabras más simples o mira las frases turísticas.')} <small>{t('La anotamos de forma anónima para agregarla al diccionario.')}</small></p>}
 
       {result?.suggestions?.length > 0 && (
         <>

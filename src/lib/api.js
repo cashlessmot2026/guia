@@ -101,7 +101,7 @@ const restPointRow = (p) => ({
 const mapKriolCategory = (r) => ({ id: r.id, name: r.name, emoji: r.emoji, sortOrder: r.sort_order, active: r.active, i18n: r.i18n || {} });
 const mapKriolEntry = (r) => ({
   id: r.id, kriol: r.kriol, pron: r.pron || '', kind: r.kind || 'phrase', categoryId: r.category_id, tr: r.tr || {},
-  notes: r.notes || '', audio: r.audio_url || '', verified: !!r.verified, sortOrder: r.sort_order, active: r.active,
+  notes: r.notes || '', audio: r.audio_url || '', verified: !!r.verified, sortOrder: r.sort_order, active: r.active, updatedAt: r.updated_at,
 });
 const kriolRow = (e) => {
   const tr = Object.fromEntries(Object.entries(e.tr || {}).map(([k, v]) => [k, String(v || '').trim()]).filter(([, v]) => v));
@@ -126,16 +126,36 @@ async function fetchKriol() {
 export async function saveKriolEntry(entry) {
   const row = kriolRow(entry);
   if (!row.kriol) throw new Error('Escribe la palabra o frase en kriol');
-  if (!row.tr.es && !row.tr.en) throw new Error('Escribe al menos la traducción al español o al inglés');
+  if (!Object.keys(row.tr).length) throw new Error('Escribe la palabra en al menos un idioma');
   return mapKriolEntry(await upsert('kriol_entries', row, entry.id));
 }
 
 export async function saveKriolEntries(list) {
-  const rows = list.map(kriolRow).filter((r) => r.kriol && (r.tr.es || r.tr.en));
+  const rows = list.map(kriolRow).filter((r) => r.kriol && Object.keys(r.tr).length);
   if (!rows.length) throw new Error('No hay filas válidas para importar');
   const { error } = await supabase.from('kriol_entries').insert(rows);
   if (error) throw error;
   return rows.length;
+}
+
+// "Memoria" del traductor: frases que los turistas buscan y que aún no están en el diccionario.
+// Se guardan sin datos personales para que el admin las agregue.
+export async function logKriolMiss(query, lang) {
+  const text = String(query || '').trim().toLowerCase().slice(0, 120);
+  if (text.length < 2) return;
+  const { error } = await supabase.from('kriol_misses').insert({ query: text, lang });
+  if (error) console.warn('[Kriol] no se pudo registrar la búsqueda:', error.message);
+}
+
+export async function fetchKriolMisses() {
+  const { data, error } = await supabase.from('kriol_misses').select('query, lang, created_at').order('created_at', { ascending: false }).limit(3000);
+  if (error) throw error;
+  return data || [];
+}
+
+export async function deleteKriolMisses(query) {
+  const { error } = await supabase.from('kriol_misses').delete().eq('query', query);
+  if (error) throw error;
 }
 
 // Si las tablas nuevas aún no existen (falta ejecutar supabase/livingsai.sql), usa el contenido local.

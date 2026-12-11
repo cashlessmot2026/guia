@@ -640,6 +640,7 @@ code { background: #eef4fb; padding: 1px 5px; border-radius: 6px; font-size: 0.9
 .kriol-note { font-style: italic; }
 .kriol-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .kriol-voice { display: block; margin-top: 10px; font-size: 12px; color: var(--muted); }
+.kriol-empty small { display: block; margin-top: 6px; font-size: 12px; color: var(--muted); }
 .kriol-empty { margin: 16px 0 0; padding: 14px; border-radius: 16px; background: #f3f6fb; color: #4b5f7d; font-size: 14.5px; }
 .kriol-respect { margin: 16px 0 6px; padding: 12px 14px; border-radius: 16px; background: var(--blue-soft); color: var(--navy); font-size: 13.5px; line-height: 1.45; }
 .kriol-list { display: grid; gap: 10px; margin-top: 10px; }
@@ -683,3 +684,18 @@ code { background: #eef4fb; padding: 1px 5px; border-radius: 6px; font-size: 0.9
 .kriol-audio-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .kriol-audio-buttons .rec-on { background: #e5484d; animation: kriolPulse 1.2s ease-in-out infinite; }
 .kriol-bulk-example { margin: 0; padding: 10px 12px; border-radius: 12px; background: #f3f6fb; font-size: 12.5px; white-space: pre-wrap; color: #4b5f7d; }
+
+.kriol-misses { display: grid; gap: 8px; }
+.kriol-misses > b, .kriol-refs summary { display: flex; align-items: center; gap: 8px; color: var(--navy); }
+.kriol-miss { display: grid; grid-template-columns: auto 1fr auto auto; gap: 8px; align-items: center; padding-top: 8px; border-top: 1px solid var(--line); }
+.kriol-miss small { display: block; }
+.kriol-refs summary { cursor: pointer; font-weight: 700; }
+.kriol-refs a { display: grid; gap: 2px; margin-top: 10px; text-decoration: none; color: var(--blue-dark); }
+.kriol-refs a small { color: var(--muted); }
+.kriol-refs .hint { margin-top: 12px; }
+
+.seg.four { grid-template-columns: repeat(4, 1fr); }
+.seg.four button { font-size: 13.5px; padding: 11px 2px; }
+.kriol-quick-title { font-size: 16.5px; color: var(--navy); }
+.kriol-dup { color: #8a5a00; }
+.link-btn { padding: 0; background: none; border: 0; color: var(--blue); font-weight: 700; text-decoration: underline; font: inherit; cursor: pointer; }

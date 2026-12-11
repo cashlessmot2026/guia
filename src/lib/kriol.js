@@ -182,7 +182,7 @@ export function translate(input, index, to) {
   const textOf = (p) => (p.mode === 'words' ? p.text : firstVariant(p.text) || p.text);
   return {
     mode,
-    text: parts.map(textOf).join(', '),
+    text: parts.map(textOf).reduce((acc, x) => (acc ? `${acc}${/[?!.,]$/.test(acc) ? ' ' : ', '}${x}` : x), ''),
     matched: parts.map((p) => p.matched || segments[parts.indexOf(p)]).join(', '),
     pieces: parts.flatMap((p, i) => [...(p.mode === 'words' ? p.pieces : [{ src: segments[i], out: textOf(p) }]), ...(i < parts.length - 1 ? [{ src: ',', out: ',' }] : [])]),
     suggestions: [],

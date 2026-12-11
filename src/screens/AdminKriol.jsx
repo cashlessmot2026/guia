@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BadgeCheck, Clock, EyeOff, ListPlus, Mic, Pencil, Plus, Search, Square, Trash2, Upload, Volume2 } from 'lucide-react';
+import { BadgeCheck, BookOpen, Clock, ExternalLink, EyeOff, ListPlus, Mic, Pencil, Plus, Search, SearchX, Square, Trash2, Upload, Volume2 } from 'lucide-react';
 import { useApp } from '../context.js';
 import { KRIOL_CATEGORIES, KRIOL_ENTRIES } from '../data/kriol.js';
 import { SOURCE_LANGS, searchEntries, speak } from '../lib/kriol.js';
-import { deleteRow, saveKriolEntries, saveKriolEntry, uploadImage } from '../lib/api.js';
+import { deleteKriolMisses, deleteRow, fetchKriolMisses, saveKriolEntries, saveKriolEntry, uploadImage } from '../lib/api.js';
 import { Sheet } from '../components/ui.jsx';
 
 const byOrder = (a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0);
@@ -24,8 +24,8 @@ function useSaver() {
 export default function KriolAdmin() {
   const { catalog } = useApp();
   const local = catalog.kriolSource !== 'supabase';
-  const entries = catalog.kriolEntries?.length ? catalog.kriolEntries : KRIOL_ENTRIES;
-  const categories = [...(catalog.kriolCategories?.length ? catalog.kriolCategories : KRIOL_CATEGORIES)].sort(byOrder);
+  const entries = local ? KRIOL_ENTRIES : catalog.kriolEntries;
+  const categories = [...(local ? KRIOL_CATEGORIES : catalog.kriolCategories)].sort(byOrder);
   const catById = Object.fromEntries(categories.map((c) => [c.id, c]));
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('');
@@ -57,6 +57,9 @@ export default function KriolAdmin() {
         Las traducciones salen de este diccionario. Pide a un hablante raizal que revise cada entrada, marque “Revisada” y grabe su voz:
         así el turista escucha la pronunciación real y no la voz sintética.
       </p>
+
+      {!local && <Misses onAdd={(prefill) => setEditing({ ...EMPTY, ...prefill })} />}
+      <References />
 
       <label className="search-pill on-light"><Search size={20} /><input value={q} onChange={(event) => setQ(event.target.value)} placeholder="Buscar en kriol o en cualquier idioma" /></label>
       <div className="field-row">
@@ -105,6 +108,144 @@ export default function KriolAdmin() {
   );
 }
 
+// Lo que los turistas buscaron y el traductor no encontró (la "memoria" de la app).
+function Misses({ onAdd }) {
+  const { notify } = useApp();
+  const [rows, setRows] = useState(null);
+  const [error, setError] = useState('');
+  const load = () => fetchKriolMisses().then(setRows).catch((e) => setError(e.message));
+  useEffect(() => { load(); }, []);
+  const groups = useMemo(() => {
+    const map = new Map();
+    (rows || []).forEach((r) => {
+      const g = map.get(r.query) || { query: r.query, lang: r.lang, count: 0, last: r.created_at };
+      g.count += 1;
+      map.set(r.query, g);
+    });
+    return [...map.values()].sort((a, b) => b.count - a.count).slice(0, 25);
+  }, [rows]);
+  const flag = (code) => (code === 'kriol' ? '🌴' : SOURCE_LANGS.find((l) => l.code === code)?.flag || '🌐');
+  const discard = async (query) => {
+    try { await deleteKriolMisses(query); setRows((list) => list.filter((r) => r.query !== query)); } catch (e) { notify(`No se pudo descartar: ${e.message}`); }
+  };
+  return (
+    <div className="adm-card kriol-misses">
+      <b><SearchX size={18} /> Lo que buscan los turistas y aún no está</b>
+      {error && <p className="form-error">No se pudo cargar: {error}. ¿Ejecutaste el SQL actualizado?</p>}
+      {!error && rows && !groups.length && <p className="hint">Todavía no hay búsquedas sin respuesta.</p>}
+      {groups.map((g) => (
+        <div key={g.query} className="kriol-miss">
+          <span>{flag(g.lang)}</span>
+          <div><b>{g.query}</b><small className="muted">{g.count} {g.count === 1 ? 'vez' : 'veces'}</small></div>
+          <button type="button" className="btn btn-light btn-sm" onClick={() => onAdd(g.lang === 'kriol' ? { kriol: g.query } : { tr: { [g.lang]: g.query } })}><Plus size={15} /> Agregar</button>
+          <button type="button" className="icon-btn soft" onClick={() => discard(g.query)} aria-label="Descartar"><Trash2 size={15} /></button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Fuentes para que el revisor raizal consulte (no se copian a la app).
+const REFERENCES = [
+  ['APiCS Online · San Andres Creole English (A. Bartens)', 'https://apics-online.info/surveys/10', 'Estudio académico: gramática, pronombres, preguntas y la ortografía del Comité de Ortografía (1999/2001).'],
+  ['Cátedra raizal · El idioma raizal', 'https://catedra-raizal.org/pages/idiomas-nativos/raizal/', 'Propuesta de alfabeto y ejemplos de oraciones en kriol raizal.'],
+  ['“Fah fi wi kriol tu english dikshoneri” (Julie Espinoza Jay, 2025)', 'https://www.radionacional.co/noticias-colombia/san-andres-presenta-su-primer-diccionario-en-kriol', 'Primer diccionario kriol raizal–inglés, a la venta en la isla. Pide permiso a la autora antes de copiar entradas.'],
+  ['Wikipedia · San Andrés–Providencia Creole', 'https://en.wikipedia.org/wiki/San_Andr%C3%A9s%E2%80%93Providencia_Creole', 'Resumen general de la lengua.'],
+];
+
+function References() {
+  return (
+    <details className="adm-card kriol-refs">
+      <summary><BookOpen size={18} /> Fuentes para consultar al revisar</summary>
+      {REFERENCES.map(([title, url, text]) => (
+        <a key={url} href={url} target="_blank" rel="noopener noreferrer"><b>{title} <ExternalLink size={13} /></b><small>{text}</small></a>
+      ))}
+      <p className="hint">
+        El diccionario de kriol de <b>Belice</b> (Belize Kriol Project, 2007) sirve solo para comparar: es otra lengua, con otra escritura
+        (por ejemplo “waata” en Belice y “wata” en San Andrés), y tiene derechos de autor. No copies sus entradas a la app.
+      </p>
+    </details>
+  );
+}
+
+// ---------- Banco de palabras (pestaña "Diccionario" del Dashboard) ----------
+const QUICK = { src: 'es', meaning: '', kriol: '', kind: 'word', categoryId: 'vocabulario', audio: '', verified: false };
+const norm = (text) => String(text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+
+export function KriolQuickBank({ onOpenFull }) {
+  const { catalog } = useApp();
+  const local = catalog.kriolSource !== 'supabase';
+  const entries = local ? KRIOL_ENTRIES : catalog.kriolEntries;
+  const categories = [...(local ? KRIOL_CATEGORIES : catalog.kriolCategories)].sort(byOrder);
+  const [form, setForm] = useState(QUICK);
+  const [editing, setEditing] = useState(null);
+  const [busy, run] = useSaver();
+  const set = (key) => (event) => setForm({ ...form, [key]: event.target.type === 'checkbox' ? event.target.checked : event.target.value });
+
+  const duplicate = form.kriol.trim() && entries.find((e) => norm(e.kriol) === norm(form.kriol));
+  const recent = useMemo(() => [...entries].filter((e) => e.updatedAt).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).slice(0, 8), [entries]);
+  const stats = [[entries.length, 'Entradas'], [entries.filter((e) => e.verified).length, 'Revisadas'], [entries.filter((e) => e.audio).length, 'Con audio']];
+  const srcLang = SOURCE_LANGS.find((l) => l.code === form.src);
+
+  const submit = (event) => {
+    event.preventDefault();
+    const entry = { ...EMPTY, kriol: form.kriol, kind: form.kind, categoryId: form.categoryId, audio: form.audio, verified: form.verified, tr: { [form.src]: form.meaning } };
+    run(() => saveKriolEntry(entry), 'Guardada en el diccionario kriol', () => setForm((f) => ({ ...QUICK, src: f.src, kind: f.kind, categoryId: f.categoryId })));
+  };
+
+  return (
+    <div className="adm-body">
+      {local && (
+        <div className="adm-card form-error">
+          El diccionario aún no está en Supabase, así que no se puede guardar. Ejecuta <code>supabase/livingsai.sql</code> en el SQL Editor de Supabase y toca “Actualizar datos”.
+        </div>
+      )}
+      <div className="adm-card kriol-adm-stats">
+        {stats.map(([n, label]) => <div key={label}><b>{n}</b><small>{label}</small></div>)}
+      </div>
+
+      <form className="adm-card form kriol-quick" onSubmit={submit}>
+        <b className="kriol-quick-title">🗣️ Agregar al banco de palabras kriol</b>
+        <div className="field-row">
+          <label className="field"><span>Idioma</span>
+            <select value={form.src} onChange={set('src')}>{SOURCE_LANGS.map((l) => <option key={l.code} value={l.code}>{l.flag} {l.label}</option>)}</select>
+          </label>
+          <label className="field"><span>Tipo</span>
+            <select value={form.kind} onChange={set('kind')}><option value="word">Palabra</option><option value="phrase">Frase</option></select>
+          </label>
+        </div>
+        <label className="field"><span>Palabra o frase en {srcLang?.label.toLowerCase()} *</span><input required value={form.meaning} onChange={set('meaning')} maxLength={240} placeholder="Ej. playa" /></label>
+        <label className="field"><span>Traducción en kriol *</span><input required value={form.kriol} onChange={set('kriol')} maxLength={200} placeholder="Ej. biich" /></label>
+        {duplicate && (
+          <p className="hint kriol-dup">⚠️ “{duplicate.kriol}” ya está en el diccionario ({duplicate.tr?.es || duplicate.tr?.en}). <button type="button" className="link-btn" onClick={() => setEditing(duplicate)}>Editar esa entrada</button></p>
+        )}
+        <label className="field"><span>Categoría</span>
+          <select value={form.categoryId} onChange={set('categoryId')}>{categories.map((c) => <option key={c.id} value={c.id}>{c.emoji} {c.name}</option>)}</select>
+        </label>
+        <div className="field"><span>Audio de la pronunciación</span><AudioField value={form.audio} onChange={(audio) => setForm((f) => ({ ...f, audio }))} text={form.kriol} /></div>
+        <label className="check"><input type="checkbox" checked={form.verified} onChange={set('verified')} /> Revisada por un hablante raizal</label>
+        <button className="btn btn-primary full" disabled={busy || local}>{busy ? 'Guardando…' : 'Guardar en el diccionario'}</button>
+        <p className="hint">Las otras traducciones (inglés, francés…), la pronunciación escrita y las notas se completan en el diccionario completo.</p>
+      </form>
+
+      {recent.length > 0 && <>
+        <h3 className="block-title">Últimas agregadas o editadas</h3>
+        <div className="adm-card list-card">
+          {recent.map((e) => (
+            <button key={e.id} className="adm-row adm-row-main" onClick={() => setEditing(e)}>
+              <span className="adm-emoji">{e.audio ? '🎙️' : '💬'}</span>
+              <div><b>{e.kriol}</b><small className="muted">{Object.values(e.tr || {})[0]}</small></div>
+              <Pencil size={18} className="muted-icon" />
+            </button>
+          ))}
+        </div>
+      </>}
+      <button className="btn btn-light full" onClick={onOpenFull}><BookOpen size={18} /> Abrir el diccionario completo</button>
+      <EntryForm entry={editing} categories={categories} onClose={() => setEditing(null)} />
+    </div>
+  );
+}
+
 function EntryForm({ entry, categories, onClose }) {
   const [form, setForm] = useState(EMPTY);
   const [busy, run] = useSaver();
@@ -137,11 +278,11 @@ function EntryForm({ entry, categories, onClose }) {
           </label>
         </div>
         <div className="field"><span>Traducciones</span>
-          <p className="hint">Separa varias formas de decirlo con “/” (ej. “Hola / Buenas”). Usa “...” donde va un nombre o un lugar (ej. “Me llamo...” = “Mi niem...”).</p>
+          <p className="hint">Escribe al menos un idioma. Separa varias formas de decirlo con “/” (ej. “Hola / Buenas”). Usa “...” donde va un nombre o un lugar (ej. “Me llamo...” = “Mi niem...”).</p>
           {SOURCE_LANGS.map((l) => (
             <label key={l.code} className="kriol-tr-row">
-              <span>{l.flag} {l.label}{l.code === 'es' ? ' *' : ''}</span>
-              <input value={form.tr[l.code] || ''} onChange={setTr(l.code)} maxLength={240} required={l.code === 'es'} />
+              <span>{l.flag} {l.label}</span>
+              <input value={form.tr[l.code] || ''} onChange={setTr(l.code)} maxLength={240} />
             </label>
           ))}
         </div>

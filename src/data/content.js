@@ -132,11 +132,11 @@ Enjoy responsibly: never drive after drinking, use authorized transport and keep
 Gud maanin — Buenos días
 Gud aftanuun — Buenas tardes
 Gud nait — Buenas noches
-Ou yu du? — ¿Cómo estás?
+Hou yu du? — ¿Cómo estás?
 Mi gud, tanks — Estoy bien, gracias
-Wa yu niem? — ¿Cómo te llamas?
+We yu niem? — ¿Cómo te llamas?
 Mi niem… — Me llamo…
-Ou moch? — ¿Cuánto cuesta?
+Hou moch? — ¿Cuánto cuesta?
 Tengk yu — Gracias
 Si yu leta — Hasta luego`,
     i18n: i18n(names('Tak inna Kriol', 'Tak inna Kriol', 'Tak inna Kriol', 'Tak inna Kriol', 'Tak inna Kriol', 'Tak inna Kriol'), {
@@ -145,11 +145,11 @@ Si yu leta — Hasta luego`,
 Gud maanin — Good morning
 Gud aftanuun — Good afternoon
 Gud nait — Good night
-Ou yu du? — How are you?
+Hou yu du? — How are you?
 Mi gud, tanks — I'm fine, thanks
-Wa yu niem? — What's your name?
+We yu niem? — What's your name?
 Mi niem… — My name is…
-Ou moch? — How much is it?
+Hou moch? — How much is it?
 Tengk yu — Thank you
 Si yu leta — See you later` },
     }),
