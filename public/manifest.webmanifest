@@ -1,15 +1,15 @@
 {
   "id": "./",
-  "name": "San Andrés Explorer",
-  "short_name": "Explorer",
-  "description": "Guía turístico inteligente para descubrir San Andrés Islas.",
+  "name": "Livingsai · Living San Andrés",
+  "short_name": "Livingsai",
+  "description": "Living San Andrés: more than a souvenir, an experience.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#1668f0",
-  "theme_color": "#1668f0",
+  "background_color": "#0b5bd3",
+  "theme_color": "#0b5bd3",
   "categories": ["travel", "navigation"],
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
@@ -19,6 +19,7 @@
   ],
   "shortcuts": [
     { "name": "Mi Ruta", "url": "./#/mapa", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "¿Necesitas un descanso?", "url": "./#/descanso", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
     { "name": "Itinerarios", "url": "./#/itinerarios", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
   ]
 }

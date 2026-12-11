@@ -1,4 +1,4 @@
-# San Andrés Explorer — PWA
+# Livingsai (antes San Andrés Explorer) — PWA
 
 Guía turística instalable (PWA) para San Andrés Islas, hecha con React + Vite y conectada a Supabase.
 
@@ -42,3 +42,16 @@ En *Settings → Pages* la fuente debe ser **GitHub Actions**. También funciona
 | Instalación / modo offline | `public/manifest.webmanifest`, `public/sw.js` |
 
 La llave *publishable* de Supabase está pensada para ir en el navegador; la seguridad la dan las políticas RLS de `schema.sql` (los turistas solo leen y reservan; solo los administradores editan).
+
+## Livingsai v3: contenido editable, mapa de descanso e idiomas
+
+Ejecuta una sola vez `supabase/livingsai.sql` en el SQL Editor de Supabase. Crea las tablas `sections` (menú de inicio), `banners`, `rest_categories` y `rest_points` (mapa "¿Necesitas un descanso?") y les carga el contenido inicial.
+Mientras no se ejecute, la app muestra el contenido de `src/data/content.js`, pero el Panel Admin no podrá guardar cambios.
+Idiomas: español (por defecto), inglés, portugués, francés, coreano, mandarín y ruso (`src/lib/i18n.js`).
+
+### Traductor Turístico Kriol Raizal (`#/kriol`)
+- Traduce desde español, inglés, francés, portugués, alemán e italiano al kriol (y al revés), escribiendo o por voz (Web Speech API: Chrome, Edge, Safari).
+- Usa el diccionario de las tablas `kriol_entries` y `kriol_categories`, no un traductor automático. Busca la frase exacta, luego una parecida y, si no la encuentra, traduce palabra por palabra.
+- Pronunciación: si la entrada tiene un audio grabado por un hablante raizal (Panel Admin → Kriol → Grabar), se reproduce ese audio; si no, una voz sintética aproximada.
+- Sin conexión: el diccionario queda guardado con el catálogo, y los audios se descargan a la caché `sax-audio`.
+- El contenido inicial (`src/data/kriol.js`) está marcado como "pendiente de revisión". Debe revisarlo un hablante raizal antes de promocionarlo.

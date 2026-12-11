@@ -2,11 +2,13 @@ import { useEffect } from 'react';
 import { ArrowLeft, ChevronRight, Heart, House, Map, Route, Star, X } from 'lucide-react';
 import { back, go } from '../lib/router.js';
 import { sized } from '../lib/geo.js';
+import { useApp } from '../context.js';
 
 export function PageHeader({ title, onBack, right, transparent = false, dark = false }) {
+  const { t } = useApp();
   return (
     <header className={`page-header ${transparent ? 'is-transparent' : ''} ${dark ? 'is-dark' : ''}`}>
-      <button className="icon-btn" onClick={onBack || (() => back(''))} aria-label="Volver"><ArrowLeft size={24} strokeWidth={2.4} /></button>
+      <button className="icon-btn" onClick={onBack || (() => back(''))} aria-label={t('Volver')}><ArrowLeft size={24} strokeWidth={2.4} /></button>
       <h1>{title}</h1>
       <div className="page-header-right">{right}</div>
     </header>
@@ -21,12 +23,13 @@ const NAV = [
 ];
 
 export function BottomNav({ active }) {
+  const { t } = useApp();
   return (
     <nav className="bottom-nav" aria-label="Navegación principal">
       {NAV.map(({ id, label, Icon, path }) => (
         <button key={id} className={active === id ? 'active' : ''} onClick={() => go(path)} aria-current={active === id ? 'page' : undefined}>
           <Icon size={23} strokeWidth={active === id ? 2.6 : 2} fill={active === id && id === 'viaje' ? 'currentColor' : 'none'} />
-          <span>{label}</span>
+          <span>{t(label)}</span>
         </button>
       ))}
     </nav>
@@ -48,6 +51,7 @@ export function SectionTitle({ icon, title, action, onAction }) {
 }
 
 export function Sheet({ open, onClose, title, children, className = '' }) {
+  const { t } = useApp();
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (event) => event.key === 'Escape' && onClose?.();
@@ -59,7 +63,7 @@ export function Sheet({ open, onClose, title, children, className = '' }) {
     <div className="sheet-backdrop" onClick={onClose}>
       <div className={`sheet ${className}`} role="dialog" aria-modal="true" aria-label={title} onClick={(event) => event.stopPropagation()}>
         <div className="sheet-grip" />
-        {title && <div className="sheet-head"><h3>{title}</h3><button className="icon-btn soft" onClick={onClose} aria-label="Cerrar"><X size={20} /></button></div>}
+        {title && <div className="sheet-head"><h3>{title}</h3><button className="icon-btn soft" onClick={onClose} aria-label={t('Cerrar')}><X size={20} /></button></div>}
         {children}
       </div>
     </div>

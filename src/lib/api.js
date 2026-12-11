@@ -2,6 +2,8 @@ import { supabase } from './supabase.js';
 import { STORAGE_BUCKET } from '../config.js';
 import { uid } from './store.js';
 import * as seed from '../data/seed.js';
+import * as content from '../data/content.js';
+import { KRIOL_CATEGORIES, KRIOL_ENTRIES } from '../data/kriol.js';
 
 const num = (value) => (value == null || value === '' ? null : Number(value));
 
@@ -34,6 +36,9 @@ export function fallbackCatalog() {
   return {
     categories: seed.CATEGORIES, places: seed.PLACES, itineraries: seed.ITINERARIES,
     businesses: seed.BUSINESSES, settings: seed.SETTINGS, source: 'local',
+    sections: content.SECTIONS, banners: content.BANNERS,
+    restCategories: content.REST_CATEGORIES, restPoints: content.REST_POINTS, contentSource: 'local',
+    kriolCategories: KRIOL_CATEGORIES, kriolEntries: KRIOL_ENTRIES, kriolSource: 'local',
   };
 }
 
@@ -57,7 +62,155 @@ export async function fetchCatalog() {
     businesses: biz.map(mapBusiness),
     settings: { ...seed.SETTINGS, ...Object.fromEntries(settings.map((s) => [s.key, s.value])) },
     source: 'supabase',
+    ...(await fetchContent()),
   };
+}
+
+// ---------- Contenido Livingsai (menú, banners y mapa de descanso) ----------
+const mapSection = (r) => ({
+  id: r.id, parentId: r.parent_id, kind: r.kind || 'tile', emoji: r.emoji, tone: r.tone, sortOrder: r.sort_order, active: r.active,
+  title: r.title, subtitle: r.subtitle, body: r.body, image: r.image_url, link: r.link, i18n: r.i18n || {},
+});
+const sectionRow = (s) => ({
+  id: s.id, parent_id: s.parentId || null, kind: s.kind || 'tile', emoji: s.emoji || null, tone: s.tone || 'blue',
+  sort_order: Number(s.sortOrder) || 0, active: !!s.active, title: s.title?.trim(), subtitle: s.subtitle || null,
+  body: s.body || null, image_url: s.image || null, link: s.link || null, i18n: s.i18n || {},
+});
+const mapBanner = (r) => ({
+  id: r.id, title: r.title, subtitle: r.subtitle, ctaLabel: r.cta_label, link: r.link, image: r.image_url,
+  style: r.style || 'blue', sortOrder: r.sort_order, active: r.active, i18n: r.i18n || {},
+});
+const bannerRow = (b) => ({
+  title: b.title?.trim(), subtitle: b.subtitle || null, cta_label: b.ctaLabel || null, link: b.link || null, image_url: b.image || null,
+  style: b.style || 'blue', sort_order: Number(b.sortOrder) || 0, active: !!b.active, i18n: b.i18n || {},
+});
+const mapRestCategory = (r) => ({ id: r.id, name: r.name, emoji: r.emoji, color: r.color, sortOrder: r.sort_order, active: r.active, i18n: r.i18n || {} });
+const restCategoryRow = (c) => ({
+  id: c.id, name: c.name?.trim(), emoji: c.emoji || '📍', color: c.color || '#1668f0', sort_order: Number(c.sortOrder) || 0, active: !!c.active, i18n: c.i18n || {},
+});
+const mapRestPoint = (r) => ({
+  id: r.id, name: r.name, categoryId: r.category_id, note: r.note, phone: r.phone, lat: num(r.lat), lng: num(r.lng),
+  sortOrder: r.sort_order, active: r.active, i18n: r.i18n || {},
+});
+const restPointRow = (p) => ({
+  name: p.name?.trim(), category_id: p.categoryId || null, note: p.note || null, phone: p.phone || null,
+  lat: num(p.lat), lng: num(p.lng), sort_order: Number(p.sortOrder) || 0, active: !!p.active, i18n: p.i18n || {},
+});
+
+// Traductor Kriol
+const mapKriolCategory = (r) => ({ id: r.id, name: r.name, emoji: r.emoji, sortOrder: r.sort_order, active: r.active, i18n: r.i18n || {} });
+const mapKriolEntry = (r) => ({
+  id: r.id, kriol: r.kriol, pron: r.pron || '', kind: r.kind || 'phrase', categoryId: r.category_id, tr: r.tr || {},
+  notes: r.notes || '', audio: r.audio_url || '', verified: !!r.verified, sortOrder: r.sort_order, active: r.active,
+});
+const kriolRow = (e) => {
+  const tr = Object.fromEntries(Object.entries(e.tr || {}).map(([k, v]) => [k, String(v || '').trim()]).filter(([, v]) => v));
+  return {
+    kriol: e.kriol?.trim(), pron: e.pron?.trim() || null, kind: e.kind === 'word' ? 'word' : 'phrase', category_id: e.categoryId || null, tr,
+    notes: e.notes?.trim() || null, audio_url: e.audio || null, verified: !!e.verified, sort_order: Number(e.sortOrder) || 0, active: e.active !== false,
+  };
+};
+
+async function fetchKriol() {
+  const [cats, entries] = await Promise.all([
+    supabase.from('kriol_categories').select('*').order('sort_order'),
+    supabase.from('kriol_entries').select('*').order('sort_order').order('kriol'),
+  ]);
+  if (cats.error || entries.error) {
+    console.warn('[Supabase] traductor kriol local:', (cats.error || entries.error).message);
+    return { kriolCategories: KRIOL_CATEGORIES, kriolEntries: KRIOL_ENTRIES, kriolSource: 'local' };
+  }
+  return { kriolCategories: cats.data.map(mapKriolCategory), kriolEntries: entries.data.map(mapKriolEntry), kriolSource: 'supabase' };
+}
+
+export async function saveKriolEntry(entry) {
+  const row = kriolRow(entry);
+  if (!row.kriol) throw new Error('Escribe la palabra o frase en kriol');
+  if (!row.tr.es && !row.tr.en) throw new Error('Escribe al menos la traducción al español o al inglés');
+  return mapKriolEntry(await upsert('kriol_entries', row, entry.id));
+}
+
+export async function saveKriolEntries(list) {
+  const rows = list.map(kriolRow).filter((r) => r.kriol && (r.tr.es || r.tr.en));
+  if (!rows.length) throw new Error('No hay filas válidas para importar');
+  const { error } = await supabase.from('kriol_entries').insert(rows);
+  if (error) throw error;
+  return rows.length;
+}
+
+// Si las tablas nuevas aún no existen (falta ejecutar supabase/livingsai.sql), usa el contenido local.
+export async function fetchContent() {
+  const results = await Promise.all([
+    supabase.from('sections').select('*').order('sort_order'),
+    supabase.from('banners').select('*').order('sort_order'),
+    supabase.from('rest_categories').select('*').order('sort_order'),
+    supabase.from('rest_points').select('*').order('sort_order').order('name'),
+  ]);
+  if (results.some((r) => r.error)) {
+    console.warn('[Supabase] contenido Livingsai local:', results.find((r) => r.error).error.message);
+    return { sections: content.SECTIONS, banners: content.BANNERS, restCategories: content.REST_CATEGORIES, restPoints: content.REST_POINTS, contentSource: 'local', ...(await fetchKriol()) };
+  }
+  const [sections, banners, cats, points] = results.map((r) => r.data || []);
+  return {
+    ...(await fetchKriol()),
+    sections: sections.map(mapSection), banners: banners.map(mapBanner),
+    restCategories: cats.map(mapRestCategory), restPoints: points.map(mapRestPoint), contentSource: 'supabase',
+  };
+}
+
+async function upsert(table, row, id) {
+  const query = id ? supabase.from(table).update(row).eq('id', id).select().single() : supabase.from(table).insert(row).select().single();
+  const { data, error } = await query;
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteRow(table, id) {
+  const { error } = await supabase.from(table).delete().eq('id', id);
+  if (error) throw error;
+}
+
+export async function saveSection(section, isNew) {
+  const row = sectionRow(section);
+  if (!row.title) throw new Error('El título es obligatorio');
+  if (!row.id) throw new Error('El identificador es obligatorio');
+  if (isNew) {
+    const { data, error } = await supabase.from('sections').insert(row).select().single();
+    if (error) throw error;
+    return mapSection(data);
+  }
+  return mapSection(await upsert('sections', row, row.id));
+}
+
+export async function saveBanner(banner) {
+  const row = bannerRow(banner);
+  if (!row.title) throw new Error('El título es obligatorio');
+  return mapBanner(await upsert('banners', row, banner.id));
+}
+
+export async function saveRestCategory(category, isNew) {
+  const row = restCategoryRow(category);
+  if (!row.name) throw new Error('El nombre es obligatorio');
+  if (!row.id) throw new Error('El identificador es obligatorio');
+  if (isNew) {
+    const { data, error } = await supabase.from('rest_categories').insert(row).select().single();
+    if (error) throw error;
+    return mapRestCategory(data);
+  }
+  return mapRestCategory(await upsert('rest_categories', row, row.id));
+}
+
+export async function saveRestPoint(point) {
+  const row = restPointRow(point);
+  if (!row.name) throw new Error('El nombre es obligatorio');
+  if (row.lat == null || row.lng == null || Number.isNaN(row.lat) || Number.isNaN(row.lng)) throw new Error('Ubica el punto en el mapa o escribe sus coordenadas');
+  return mapRestPoint(await upsert('rest_points', row, point.id));
+}
+
+export async function reorderRows(table, ids) {
+  const results = await Promise.all(ids.map((id, index) => supabase.from(table).update({ sort_order: index + 1 }).eq('id', id)));
+  const failed = results.find((r) => r.error);
+  if (failed) throw failed.error;
 }
 
 export function subscribeCatalog(onChange) {
@@ -67,6 +220,12 @@ export function subscribeCatalog(onChange) {
     .channel('catalogo')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'businesses' }, debounced)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'app_settings' }, debounced)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'sections' }, debounced)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'banners' }, debounced)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'rest_points' }, debounced)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'rest_categories' }, debounced)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'kriol_entries' }, debounced)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'kriol_categories' }, debounced)
     .subscribe();
   return () => { clearTimeout(timer); supabase.removeChannel(channel); };
 }
@@ -126,9 +285,9 @@ export async function setSetting(key, value) {
   if (error) throw error;
 }
 
-export async function uploadImage(file) {
+export async function uploadImage(file, folder = 'negocios') {
   const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
-  const path = `negocios/${uid()}.${ext}`;
+  const path = `${folder}/${uid()}.${ext}`;
   const { error } = await supabase.storage.from(STORAGE_BUCKET).upload(path, file, { cacheControl: '31536000', upsert: false, contentType: file.type });
   if (error) throw error;
   return supabase.storage.from(STORAGE_BUCKET).getPublicUrl(path).data.publicUrl;

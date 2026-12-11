@@ -1,18 +1,22 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Bell, Clock, MapPin, Menu, Search } from 'lucide-react';
+import { ArrowRight, Bell, Clock, Coffee, Globe, MapPin, Menu, MessageCircle, Search } from 'lucide-react';
 import { useApp } from '../context.js';
 import { go } from '../lib/router.js';
 import { sized } from '../lib/geo.js';
-import { Logo, Robot } from '../components/Brand.jsx';
+import { activeBanners, childrenOf, openLink, openSection } from '../lib/sections.js';
+import { Logo } from '../components/Brand.jsx';
 import { Rating, SectionTitle } from '../components/ui.jsx';
 import { IMG } from '../data/seed.js';
 
 export default function Home() {
-  const { catalog, publicBusinesses, profile, openDrawer, openNotifications, hasNotifications, openChat } = useApp();
+  const { catalog, publicBusinesses, profile, openDrawer, openNotifications, openLanguage, hasNotifications, openChat, t, tr } = useApp();
   const [query, setQuery] = useState('');
   const featured = catalog.places.filter((p) => p.featured);
   const recommended = featured.length ? featured : catalog.places.slice(0, 5);
   const promos = catalog.settings.priority_enabled ? publicBusinesses.filter((b) => b.level === 'Premium' || b.level === 'Prioritario') : [];
+  const tiles = childrenOf(catalog.sections || [], null);
+  const banners = activeBanners(catalog.banners || []);
+  const heroImage = catalog.settings.hero_image || IMG.palmsBeach;
 
   const search = (event) => {
     event.preventDefault();
@@ -21,32 +25,50 @@ export default function Home() {
 
   return (
     <div className="screen home">
-      <section className="home-hero" style={{ backgroundImage: `linear-gradient(180deg, rgba(255,255,255,.92) 0%, rgba(255,255,255,.35) 22%, rgba(0,0,0,0) 40%, rgba(4,40,100,.35) 100%), url(${IMG.palmsBeach})` }}>
+      <section className="home-hero" style={{ backgroundImage: `linear-gradient(180deg, rgba(255,255,255,.94) 0%, rgba(255,255,255,.35) 22%, rgba(0,0,0,0) 40%, rgba(8,52,150,.55) 100%), url(${sized(heroImage, 1000)})` }}>
         <header className="home-top">
-          <button className="icon-btn" onClick={openDrawer} aria-label="Abrir menú"><Menu size={27} strokeWidth={2.4} /></button>
+          <button className="icon-btn" onClick={openDrawer} aria-label={t('Abrir menú')}><Menu size={27} strokeWidth={2.4} /></button>
           <Logo variant="header" />
-          <button className="icon-btn" onClick={openNotifications} aria-label="Notificaciones"><Bell size={25} strokeWidth={2.3} fill="currentColor" />{hasNotifications && <i className="dot" />}</button>
+          <div className="home-top-right">
+            <button className="icon-btn" onClick={openLanguage} aria-label={t('Idioma')}><Globe size={23} strokeWidth={2.3} /></button>
+            <button className="icon-btn" onClick={openNotifications} aria-label={t('Notificaciones')}><Bell size={23} strokeWidth={2.3} fill="currentColor" />{hasNotifications && <i className="dot" />}</button>
+          </div>
         </header>
         <div className="home-hero-copy">
-          <h1>¡Hola {profile.name || 'Viajero'}!</h1>
-          <p>¿Qué te gustaría hacer hoy?</p>
+          <h1>{t('¡Hola, {name}!', { name: profile.name || t('Viajero') })}</h1>
+          <p>{t('¿Qué te gustaría hacer hoy?')}</p>
           <form className="search-pill" onSubmit={search} role="search">
             <Search size={21} strokeWidth={2.4} />
-            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar lugares, actividades..." aria-label="Buscar" />
+            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('Buscar lugares, actividades...')} aria-label={t('Buscar')} />
           </form>
         </div>
       </section>
 
+      <div className="living-head">
+        <h2>Living San Andrés</h2>
+        <p>{t('Más que un souvenir, una experiencia')}</p>
+      </div>
       <div className="cat-grid">
-        {catalog.categories.slice(0, 6).map((c) => (
-          <button key={c.id} className={`cat-tile tone-${c.tone}`} onClick={() => go(`explorar?cat=${c.id}`)}>
-            <span className="cat-emoji">{c.emoji}</span>
-            <b>{c.name}</b>
+        {tiles.map((s) => (
+          <button key={s.id} className={`cat-tile tone-${s.tone || 'blue'}`} onClick={() => openSection(s, catalog.sections)}>
+            <span className="cat-emoji">{s.emoji}</span>
+            <b>{tr(s, 'title')}</b>
           </button>
         ))}
       </div>
 
-      <SectionTitle icon="⭐" title="Recomendados para ti" action="Ver más" onAction={() => go('explorar')} />
+      <button className="rest-banner" onClick={() => go('descanso')}>
+        <span className="rest-banner-icon"><Coffee size={30} strokeWidth={2.4} /></span>
+        <span className="rest-banner-copy">
+          <b>{t('¿Necesitas un descanso?')}</b>
+          <small>{t('Restaurantes, bares, gasolineras y más en el mapa')}</small>
+        </span>
+        <span className="rest-banner-go"><MapPin size={16} strokeWidth={2.6} /> {t('Ver el mapa')}</span>
+      </button>
+
+      {banners.length > 0 && <BannerCarousel items={banners} />}
+
+      <SectionTitle icon="⭐" title={t('Recomendados para ti')} action={t('Ver más')} onAction={() => go('explorar')} />
       <div className="h-scroll">
         {recommended.map((p) => (
           <button key={p.id} className="rec-card" onClick={() => go(`lugar/${p.id}`)} style={{ backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,22,60,.78)), url(${sized(p.image, 700)})` }}>
@@ -58,35 +80,60 @@ export default function Home() {
       </div>
 
       {promos.length > 0 && <>
-        <SectionTitle icon="🔥" title="Negocios prioritarios" action="Ver todos" onAction={() => go('negocios')} />
+        <SectionTitle icon="🔥" title={t('Negocios prioritarios')} action={t('Ver todos')} onAction={() => go('negocios')} />
         <PromoCarousel items={promos} />
       </>}
 
-      <SectionTitle icon="🧭" title="Itinerarios para ti" action="Ver todos" onAction={() => go('itinerarios')} />
+      <SectionTitle icon="🧭" title={t('Itinerarios para ti')} action={t('Ver todos')} onAction={() => go('itinerarios')} />
       <div className="h-scroll">
         {catalog.itineraries.map((it) => (
           <button key={it.id} className="mini-itin" onClick={() => go(`itinerario/${it.id}`)}>
             <img src={sized(it.image, 400)} alt="" loading="lazy" />
             <span className={`badge badge-${it.color}`}>{it.badgeIcon} {it.badge}</span>
             <b>{it.title}</b>
-            <small><Clock size={13} /> {it.duration} • {it.stops.length} paradas</small>
+            <small><Clock size={13} /> {it.duration} • {t('{n} paradas', { n: it.stops.length })}</small>
           </button>
         ))}
       </div>
 
       <button className="help-banner" onClick={() => openChat()}>
         <div>
-          <b>¿Necesitas ayuda?</b>
-          <small>Pregunta a nuestro Agente Turístico</small>
-          <span className="btn btn-yellow btn-sm">Chatear Ahora 💬</span>
+          <b>{t('¿Necesitas ayuda?')}</b>
+          <small>{t('Pregunta a nuestro Agente Turístico')}</small>
+          <span className="btn btn-yellow btn-sm">{t('Chatear ahora')} 💬</span>
         </div>
-        <Robot className="help-robot" />
+        <MessageCircle className="help-icon" size={96} strokeWidth={1.6} />
       </button>
     </div>
   );
 }
 
+export function BannerCarousel({ items }) {
+  const { tr } = useApp();
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    if (items.length < 2) return undefined;
+    const timer = setInterval(() => setIndex((i) => (i + 1) % items.length), 6000);
+    return () => clearInterval(timer);
+  }, [items.length]);
+  const item = items[index % items.length];
+  if (!item) return null;
+  const shade = item.style === 'yellow' ? 'rgba(120,80,0,.72)' : item.style === 'white' ? 'rgba(255,255,255,.92)' : 'rgba(8,52,150,.84)';
+  return (
+    <div className="promo">
+      <button className={`promo-card banner-${item.style || 'blue'}`} onClick={() => openLink(item.link)}
+        style={{ backgroundImage: `linear-gradient(90deg, ${shade} 0%, rgba(0,0,0,.05) 78%), url(${sized(item.image, 800)})` }}>
+        <b>{tr(item, 'title')}</b>
+        {item.subtitle && <small>{tr(item, 'subtitle')}</small>}
+        {item.ctaLabel && <span className="btn btn-yellow btn-sm">{tr(item, 'ctaLabel')} <ArrowRight size={16} /></span>}
+      </button>
+      {items.length > 1 && <div className="dots">{items.map((b, i) => <button key={b.id} className={i === index % items.length ? 'active' : ''} onClick={() => setIndex(i)} aria-label={`${i + 1}`} />)}</div>}
+    </div>
+  );
+}
+
 export function PromoCarousel({ items }) {
+  const { t } = useApp();
   const [index, setIndex] = useState(0);
   useEffect(() => {
     if (items.length < 2) return undefined;
@@ -98,12 +145,12 @@ export function PromoCarousel({ items }) {
   return (
     <div className="promo">
       <button className="promo-card" onClick={() => go(`negocio/${item.id}`)} style={{ backgroundImage: `linear-gradient(90deg, rgba(0,25,70,.82) 0%, rgba(0,25,70,.25) 70%), url(${sized(item.image, 800)})` }}>
-        <span className="badge badge-yellow">{item.level === 'Premium' ? '👑 Premium' : '🔥 Prioritario'}</span>
+        <span className="badge badge-yellow">{item.level === 'Premium' ? '👑 Premium' : `🔥 ${t('Negocios prioritarios')}`}</span>
         <b>{item.name}</b>
         <small>{item.tagline}</small>
-        <span className="btn btn-yellow btn-sm">{item.ctaLabel || 'Reservar Ahora'} <ArrowRight size={16} /></span>
+        <span className="btn btn-yellow btn-sm">{item.ctaLabel || t('Reservar Ahora')} <ArrowRight size={16} /></span>
       </button>
-      {items.length > 1 && <div className="dots">{items.map((b, i) => <button key={b.id} className={i === index % items.length ? 'active' : ''} onClick={() => setIndex(i)} aria-label={`Ver ${b.name}`} />)}</div>}
+      {items.length > 1 && <div className="dots">{items.map((b, i) => <button key={b.id} className={i === index % items.length ? 'active' : ''} onClick={() => setIndex(i)} aria-label={b.name} />)}</div>}
     </div>
   );
 }

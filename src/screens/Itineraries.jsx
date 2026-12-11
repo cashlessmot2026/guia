@@ -6,7 +6,7 @@ import { sized } from '../lib/geo.js';
 import { EmptyState, PageHeader, Rating } from '../components/ui.jsx';
 
 export function Itineraries() {
-  const { catalog } = useApp();
+  const { catalog, t } = useApp();
   const [showFilters, setShowFilters] = useState(false);
   const [filter, setFilter] = useState('todos');
   const badges = useMemo(() => ['todos', ...new Set(catalog.itineraries.map((it) => it.badge))], [catalog.itineraries]);
@@ -14,24 +14,25 @@ export function Itineraries() {
 
   return (
     <div className="screen with-fab">
-      <PageHeader title="Itinerarios" right={<button className={`icon-btn ${showFilters ? 'is-on' : ''}`} onClick={() => setShowFilters(!showFilters)} aria-label="Filtrar"><SlidersHorizontal size={23} /></button>} />
-      <p className="screen-lead">Planes creados para ti</p>
-      {showFilters && <div className="pills">{badges.map((b) => <button key={b} className={filter === b ? 'selected' : ''} onClick={() => setFilter(b)}>{b === 'todos' ? 'Todos' : b}</button>)}</div>}
+      <PageHeader title={t('Itinerarios')} right={<button className={`icon-btn ${showFilters ? 'is-on' : ''}`} onClick={() => setShowFilters(!showFilters)} aria-label={t('Filtrar')}><SlidersHorizontal size={23} /></button>} />
+      <p className="screen-lead">{t('Planes creados para ti')}</p>
+      {showFilters && <div className="pills">{badges.map((b) => <button key={b} className={filter === b ? 'selected' : ''} onClick={() => setFilter(b)}>{b === 'todos' ? t('Todos') : b}</button>)}</div>}
       <div className="itin-list">
         {list.map((it) => <ItineraryCard key={it.id} item={it} />)}
       </div>
-      <button className="fab-pill" onClick={() => go('crear')}><Sparkles size={20} fill="#ffe27a" stroke="#ffe27a" /> Crear mi itinerario</button>
+      <button className="fab-pill" onClick={() => go('crear')}><Sparkles size={20} fill="#ffe27a" stroke="#ffe27a" /> {t('Crear mi itinerario')}</button>
     </div>
   );
 }
 
 export function ItineraryCard({ item }) {
+  const { t } = useApp();
   return (
     <button className="itin-card" onClick={() => go(`itinerario/${item.id}`)} style={{ backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(0,22,62,.8)), url(${sized(item.image, 900)})` }}>
       <span className={`badge badge-${item.color}`}>{item.badgeIcon} {item.badge}</span>
       <span className="itin-copy">
         <b>{item.title}</b>
-        <small><Clock size={15} strokeWidth={2.4} /> {item.duration} • {item.stops.length} paradas</small>
+        <small><Clock size={15} strokeWidth={2.4} /> {item.duration} • {t('{n} paradas', { n: item.stops.length })}</small>
       </span>
       <span className="round-arrow"><ChevronRight size={22} strokeWidth={2.8} /></span>
     </button>
@@ -39,9 +40,9 @@ export function ItineraryCard({ item }) {
 }
 
 export function ItineraryDetail({ id }) {
-  const { catalog, placesById, startItinerary } = useApp();
+  const { catalog, placesById, startItinerary, t } = useApp();
   const item = catalog.itineraries.find((it) => it.id === id);
-  if (!item) return <div className="screen"><PageHeader title="Itinerario" /><EmptyState emoji="🧭" title="Itinerario no encontrado" text="Puede que haya sido retirado." action="Ver itinerarios" onAction={() => go('itinerarios')} /></div>;
+  if (!item) return <div className="screen"><PageHeader title={t('Itinerario')} /><EmptyState emoji="🧭" title={t('Itinerario no encontrado')} text={t('Puede que haya sido retirado.')} action={t('Ver itinerarios')} onAction={() => go('itinerarios')} /></div>;
   const stops = item.stops.map((sid) => placesById[sid]).filter(Boolean);
   return (
     <div className="screen detail with-cta">
@@ -52,9 +53,9 @@ export function ItineraryDetail({ id }) {
       <div className="detail-body">
         <h1 className="detail-title">{item.title}</h1>
         <p className="detail-sub">{item.subtitle}</p>
-        <div className="meta-row"><span><Clock size={16} /> {item.duration}</span><span><MapPin size={16} /> {stops.length} paradas</span><Rating value={item.rating} /></div>
+        <div className="meta-row"><span><Clock size={16} /> {item.duration}</span><span><MapPin size={16} /> {t('{n} paradas', { n: stops.length })}</span><Rating value={item.rating} /></div>
         <p className="detail-text">{item.description}</p>
-        <h3 className="block-title">Paradas del recorrido</h3>
+        <h3 className="block-title">{t('Paradas del recorrido')}</h3>
         <ol className="timeline">
           {stops.map((p, index) => (
             <li key={p.id} onClick={() => go(`lugar/${p.id}`)}>
@@ -65,17 +66,17 @@ export function ItineraryDetail({ id }) {
             </li>
           ))}
         </ol>
-        <button className="btn btn-light full" onClick={() => go(`crear?from=${item.id}`)}>Personalizar paradas</button>
+        <button className="btn btn-light full" onClick={() => go(`crear?from=${item.id}`)}>{t('Personalizar paradas')}</button>
       </div>
-      <div className="cta-bar"><button className="btn btn-primary full" onClick={() => startItinerary(item)}>Elegir este itinerario <ChevronRight size={20} /></button></div>
+      <div className="cta-bar"><button className="btn btn-primary full" onClick={() => startItinerary(item)}>{t('Elegir este itinerario')} <ChevronRight size={20} /></button></div>
     </div>
   );
 }
 
 export function CustomBuilder({ fromId }) {
-  const { catalog, startCustom } = useApp();
+  const { catalog, startCustom, t } = useApp();
   const preset = catalog.itineraries.find((it) => it.id === fromId);
-  const [title, setTitle] = useState(preset ? `${preset.title} (personalizado)` : 'Mi ruta personalizada');
+  const [title, setTitle] = useState(preset ? `${preset.title} ${t('(personalizado)')}` : t('Mi ruta personalizada'));
   const [selected, setSelected] = useState(preset ? preset.stops : []);
   const [cat, setCat] = useState('todo');
   const toggle = (id) => setSelected((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]));
@@ -84,14 +85,14 @@ export function CustomBuilder({ fromId }) {
 
   return (
     <div className="screen with-cta">
-      <PageHeader title="Crear mi itinerario" />
+      <PageHeader title={t('Crear mi itinerario')} />
       <div className="pad">
-        <label className="field"><span>Nombre de tu ruta</span><input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={60} /></label>
-        <p className="muted">Toca los lugares en el orden en que quieres visitarlos.</p>
+        <label className="field"><span>{t('Nombre de tu ruta')}</span><input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={60} /></label>
+        <p className="muted">{t('Toca los lugares en el orden en que quieres visitarlos.')}</p>
       </div>
       <div className="pills">
-        <button className={cat === 'todo' ? 'selected' : ''} onClick={() => setCat('todo')}>Todos</button>
-        {usedCats.map((c) => <button key={c.id} className={cat === c.id ? 'selected' : ''} onClick={() => setCat(c.id)}>{c.emoji} {c.name}</button>)}
+        <button className={cat === 'todo' ? 'selected' : ''} onClick={() => setCat('todo')}>{t('Todos')}</button>
+        {usedCats.map((c) => <button key={c.id} className={cat === c.id ? 'selected' : ''} onClick={() => setCat(c.id)}>{c.emoji} {t(c.name)}</button>)}
       </div>
       <div className="pick-list">
         {places.map((p) => {
@@ -106,8 +107,8 @@ export function CustomBuilder({ fromId }) {
         })}
       </div>
       <div className="cta-bar">
-        <button className="btn btn-primary full" disabled={!selected.length} onClick={() => startCustom(title.trim() || 'Mi ruta personalizada', selected)}>
-          <Check size={20} /> Crear ruta ({selected.length} {selected.length === 1 ? 'parada' : 'paradas'})
+        <button className="btn btn-primary full" disabled={!selected.length} onClick={() => startCustom(title.trim() || t('Mi ruta personalizada'), selected)}>
+          <Check size={20} /> {t('Crear ruta ({n})', { n: selected.length })}
         </button>
       </div>
     </div>

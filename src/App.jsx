@@ -6,21 +6,27 @@ import { readStore, saveStore, useLocalState } from './lib/store.js';
 import { checkIsAdmin, fallbackCatalog, fetchCatalog, subscribeCatalog } from './lib/api.js';
 import { supabase } from './lib/supabase.js';
 import { buildAgentReply, WELCOME } from './lib/agent.js';
+import { detectLang, makeT, makeTr, localeOf } from './lib/i18n.js';
 import { BottomNav } from './components/ui.jsx';
-import { ChatAgent, Drawer, InstallHelp, Notifications } from './components/Overlays.jsx';
+import { ChatAgent, Drawer, InstallHelp, LanguageSheet, Notifications } from './components/Overlays.jsx';
 import Splash from './screens/Splash.jsx';
 import Home from './screens/Home.jsx';
 import { CustomBuilder, ItineraryDetail, Itineraries } from './screens/Itineraries.jsx';
 import { BusinessDetail, Businesses } from './screens/Businesses.jsx';
 import { Explore, Favorites, PlaceDetail, Reservations } from './screens/Explore.jsx';
 import Trip from './screens/Trip.jsx';
+import SectionPage from './screens/Section.jsx';
 
 const loadMap = () => import('./screens/RouteMap.jsx');
 const loadAdmin = () => import('./screens/Admin.jsx');
+const loadRest = () => import('./screens/RestMap.jsx');
+const loadKriol = () => import('./screens/Kriol.jsx');
 const RouteMap = lazy(loadMap);
 const Admin = lazy(loadAdmin);
+const RestMap = lazy(loadRest);
+const Kriol = lazy(loadKriol);
 
-const NAV_SCREENS = { inicio: 'inicio', itinerarios: 'itinerarios', viaje: 'viaje', explorar: 'inicio', negocios: 'inicio', favoritos: 'viaje', reservas: 'viaje' };
+const NAV_SCREENS = { inicio: 'inicio', itinerarios: 'itinerarios', viaje: 'viaje', explorar: 'inicio', negocios: 'inicio', favoritos: 'viaje', reservas: 'viaje', seccion: 'inicio', descanso: 'inicio', kriol: 'inicio' };
 const EMPTY_TRIP = { stops: [] };
 
 function showSplashInitially() {
@@ -36,7 +42,11 @@ export default function App() {
   const [trip, setTrip] = useLocalState('sax-trip', EMPTY_TRIP);
   const [favorites, setFavorites] = useLocalState('sax-favorites', []);
   const [reservations, setReservations] = useLocalState('sax-reservations', []);
-  const [profile, setProfile] = useLocalState('sax-profile', { name: 'Viajero' });
+  const [profile, setProfile] = useLocalState('sax-profile', { name: '' });
+  const [lang, setLang] = useLocalState('sax-lang', detectLang());
+  const t = useMemo(() => makeT(lang), [lang]);
+  const tr = useMemo(() => makeTr(lang), [lang]);
+  const locale = localeOf(lang);
   const [offlineReady, setOfflineReady] = useLocalState('sax-offline', null);
   const [seenNotifs, setSeenNotifs] = useLocalState('sax-notifs-seen', '');
   const [chatOpen, setChatOpen] = useState(false);
@@ -44,6 +54,7 @@ export default function App() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [installHelp, setInstallHelp] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
   const [installPrompt, setInstallPrompt] = useState(null);
   const [toast, setToast] = useState('');
   const [session, setSession] = useState(null);
@@ -63,6 +74,7 @@ export default function App() {
   }, []);
 
   useEffect(() => { reload(); }, [reload]);
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
   useEffect(() => (dbStatus === 'ok' ? subscribeCatalog(reload) : undefined), [dbStatus, reload]);
 
   useEffect(() => {
@@ -118,33 +130,33 @@ export default function App() {
 
   const startItinerary = (it) => {
     setTrip({ itineraryId: it.id, title: it.title, duration: it.duration, image: it.image, rating: it.rating, stops: it.stops.filter((id) => placesById[id]).map((id) => ({ id, done: false })), started: false });
-    notify('Itinerario agregado a Mi Ruta');
+    notify(t('Itinerario agregado a Mi Ruta'));
     go('mapa');
   };
   const startCustom = (title, ids) => {
     setTrip({ itineraryId: null, title, duration: 'A tu ritmo', image: placesById[ids[0]]?.image, rating: null, stops: ids.map((id) => ({ id, done: false })), started: false });
-    notify('Tu ruta personalizada está lista');
+    notify(t('Tu ruta personalizada está lista'));
     go('mapa');
   };
   const addStop = (id) => {
-    if (trip.stops.some((s) => s.id === id)) { notify('Ya está en tu ruta'); return; }
-    setTrip((t) => ({ ...t, title: t.title || 'Mi ruta personalizada', duration: t.duration || 'A tu ritmo', image: t.image || placesById[id]?.image, stops: [...(t.stops || []), { id, done: false }] }));
-    notify(`${placesById[id]?.name || 'Lugar'} agregado a tu ruta`);
+    if (trip.stops.some((s) => s.id === id)) { notify(t('Ya está en tu ruta')); return; }
+    setTrip((prev) => ({ ...prev, title: prev.title || t('Mi ruta personalizada'), duration: prev.duration || '', image: prev.image || placesById[id]?.image, stops: [...(prev.stops || []), { id, done: false }] }));
+    notify(t('{name} agregado a tu ruta', { name: placesById[id]?.name || t('Lugar') }));
   };
   const completeStop = (id) => {
-    setTrip((t) => {
-      const stops = t.stops.map((s) => (s.id === id ? { ...s, done: true } : s));
+    setTrip((prev) => {
+      const stops = prev.stops.map((s) => (s.id === id ? { ...s, done: true } : s));
       const next = stops.find((s) => !s.done);
       const nextPlace = next && placesById[next.id];
       const message = next
-        ? `¡Parada cumplida: ${placesById[id]?.name}! Bebe agua, busca sombra y reaplica protector solar. Tu siguiente destino es ${nextPlace?.name}. ${nextPlace?.tip || ''}`
+        ? `${t('¡Parada cumplida: {a}! Bebe agua, busca sombra y reaplica protector solar. Tu siguiente destino es {b}.', { a: placesById[id]?.name, b: nextPlace?.name })}${lang === 'es' && nextPlace?.tip ? ` ${nextPlace.tip}` : ''}`
         : '';
-      return { ...t, stops, message, started: !!next, finishedAt: next ? null : new Date().toISOString() };
+      return { ...prev, stops, message, started: !!next, finishedAt: next ? null : new Date().toISOString() };
     });
   };
   const toggleFavorite = (key) => {
     setFavorites((list) => (list.includes(key) ? list.filter((k) => k !== key) : [key, ...list]));
-    notify(favorites.includes(key) ? 'Quitado de favoritos' : 'Guardado en favoritos');
+    notify(favorites.includes(key) ? t('Quitado de favoritos') : t('Guardado en favoritos'));
   };
   const addReservation = (record) => setReservations((list) => [record, ...list].slice(0, 100));
   const sendChat = (text) => {
@@ -162,12 +174,12 @@ export default function App() {
   const notifications = useMemo(() => {
     const items = [];
     const next = trip.stops?.find((s) => !s.done);
-    if (trip.started && next) items.push({ id: `trip-${next.id}`, icon: '🧭', title: 'Recorrido en curso', text: `Tu siguiente parada es ${placesById[next.id]?.name}.`, path: 'mapa' });
+    if (trip.started && next) items.push({ id: `trip-${next.id}`, icon: '🧭', title: t('Recorrido en curso'), text: t('Tu siguiente parada es {name}.', { name: placesById[next.id]?.name }), path: 'mapa' });
     if (catalog.settings.priority_enabled) publicBusinesses.filter((b) => b.level === 'Premium' || b.level === 'Prioritario').slice(0, 3)
       .forEach((b) => items.push({ id: `biz-${b.id}`, icon: '🔥', title: b.name, text: b.tagline, path: `negocio/${b.id}` }));
-    items.push({ id: 'tip-sun', icon: '🌞', title: 'Consejo de tu guía', text: 'Lleva agua, gorra y protector solar. Haz pausas a la sombra.', path: null });
+    items.push({ id: 'tip-sun', icon: '🌞', title: t('Consejo de tu guía'), text: t('Lleva agua, gorra y protector solar. Haz pausas a la sombra.'), path: null });
     return items;
-  }, [trip, placesById, publicBusinesses, catalog.settings.priority_enabled]);
+  }, [trip, placesById, publicBusinesses, catalog.settings.priority_enabled, t]);
   const notifSignature = notifications.map((n) => n.id).join('|');
 
   const ctx = {
@@ -175,9 +187,10 @@ export default function App() {
     trip, setTrip, startItinerary, startCustom, addStop, completeStop,
     favorites, toggleFavorite, isFavorite: (key) => favorites.includes(key),
     reservations, addReservation, profile, setProfile, offlineReady, setOfflineReady, userPos,
-    openChat, openDrawer: () => setDrawerOpen(true),
+    openChat, openDrawer: () => setDrawerOpen(true), openLanguage: () => setLangOpen(true),
     openNotifications: () => { setNotifOpen(true); setSeenNotifs(notifSignature); },
     hasNotifications: seenNotifs !== notifSignature, install, session, isAdmin,
+    lang, setLang, t, tr, locale,
   };
 
   const startApp = () => {
@@ -199,6 +212,9 @@ export default function App() {
     case 'favoritos': screen = <Favorites />; break;
     case 'reservas': screen = <Reservations />; break;
     case 'admin': screen = <Admin />; break;
+    case 'seccion': screen = <SectionPage key={route.param} id={route.param} />; break;
+    case 'descanso': screen = <RestMap key={route.key} query={route.query} />; break;
+    case 'kriol': screen = <Kriol key={route.key} query={route.query} />; break;
     default: screen = <Home />;
   }
   const navTab = NAV_SCREENS[route.name];
@@ -208,12 +224,13 @@ export default function App() {
       <div className="app-frame">
         <div className={`app ${navTab ? 'has-nav' : ''}`}>
           {splash ? <Splash onStart={startApp} /> : <>
-            {!online && <div className="offline-bar"><WifiOff size={15} /> Sin conexión · mostrando datos guardados</div>}
+            {!online && <div className="offline-bar"><WifiOff size={15} /> {t('Sin conexión · mostrando datos guardados')}</div>}
             <main key={route.name + (route.param || '')} className="screen-anim"><Suspense fallback={<div className="screen-loading"><span /></div>}>{screen}</Suspense></main>
             {navTab && <BottomNav active={navTab} />}
           </>}
           <ChatAgent open={chatOpen} history={chatHistory} onSend={sendChat} onClose={() => setChatOpen(false)} />
-          <Drawer open={drawerOpen} onClose={() => setDrawerOpen(false)} />
+          <Drawer open={drawerOpen} onClose={() => setDrawerOpen(false)} onLanguage={() => setLangOpen(true)} />
+          <LanguageSheet open={langOpen} onClose={() => setLangOpen(false)} />
           <Notifications open={notifOpen} onClose={() => setNotifOpen(false)} items={notifications} />
           <InstallHelp open={installHelp} onClose={() => setInstallHelp(false)} />
           {toast && <div className="toast" role="status">{toast}</div>}

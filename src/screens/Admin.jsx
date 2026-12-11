@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, BarChart3, CalendarDays, Crown, Eye, GripVertical, LayoutDashboard, Lock, LogOut, MousePointerClick, Pencil, Plus, Search, Settings, Store, Trash2, Upload, User } from 'lucide-react';
+import { ArrowLeft, BarChart3, CalendarDays, Coffee, Crown, Eye, GripVertical, Languages, LayoutDashboard, LayoutGrid, Lock, LogOut, MousePointerClick, Pencil, Plus, Search, Settings, Store, Trash2, Upload, User } from 'lucide-react';
 import { useApp } from '../context.js';
 import { go } from '../lib/router.js';
 import { sized } from '../lib/geo.js';
@@ -7,6 +7,8 @@ import { supabase } from '../lib/supabase.js';
 import { deleteBusiness, fetchReservations, fetchStats, reorderBusinesses, saveBusiness, setSetting, updateReservationStatus, uploadImage } from '../lib/api.js';
 import { LEVELS } from '../data/seed.js';
 import { LevelChip, Sheet, Toggle } from '../components/ui.jsx';
+import { ContentAdmin, RestAdmin } from './AdminContent.jsx';
+import KriolAdmin from './AdminKriol.jsx';
 
 export default function Admin() {
   const { session, isAdmin, dbStatus } = useApp();
@@ -35,7 +37,7 @@ function AdminLogin() {
         <button className="icon-btn glass" onClick={() => go('')} aria-label="Volver"><ArrowLeft size={22} /></button>
         <Crown size={42} fill="#ffc928" stroke="#f0a500" />
         <h1>Panel Admin</h1>
-        <p>Acceso para administradores de San Andrés Explorer</p>
+        <p>Acceso para administradores de Livingsai</p>
       </div>
       <form className="form card" onSubmit={submit}>
         <label className="field"><span>Correo</span><input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="username" /></label>
@@ -77,8 +79,11 @@ function AdminPanel() {
   const nav = [
     ['dashboard', 'Dashboard', LayoutDashboard],
     ['negocios', 'Negocios', Store],
-    ['reportes', 'Reportes', BarChart3],
-    ['config', 'Configuración', Settings],
+    ['contenido', 'Contenido', LayoutGrid],
+    ['descanso', 'Mapa', Coffee],
+    ['kriol', 'Kriol', Languages],
+    ['reportes', 'Reservas', BarChart3],
+    ['config', 'Ajustes', Settings],
   ];
 
   const onSaved = async (message) => {
@@ -105,6 +110,9 @@ function AdminPanel() {
         {tab === 'estadisticas' && <Stats businesses={businesses} />}
       </>}
       {section === 'negocios' && <BusinessManager businesses={businesses} onEdit={setEditing} />}
+      {section === 'contenido' && <ContentAdmin />}
+      {section === 'descanso' && <RestAdmin />}
+      {section === 'kriol' && <KriolAdmin />}
       {section === 'reportes' && <ReservationsAdmin businesses={businesses} />}
       {section === 'config' && <AdminSettings />}
 
