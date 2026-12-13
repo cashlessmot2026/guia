@@ -2,14 +2,14 @@
 // - HTML: red primero (para recibir actualizaciones) con respaldo en caché.
 // - JS/CSS con hash: caché primero.
 // - Fotos y mapa satelital: caché primero (permite usar la app sin conexión).
-const VERSION = 'v3.1.0';
+const VERSION = 'v3.2.0';
 const SHELL = `sax-shell-${VERSION}`;
 const RUNTIME = 'sax-runtime';
 const IMAGES = 'sax-images';
 const TILES = 'sax-tiles';
 const AUDIO = 'sax-audio'; // audios del traductor kriol (también los guarda la página)
 const BASE = new URL('./', self.location).href;
-const CORE = ['', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'].map((p) => new URL(p, BASE).href);
+const CORE = ['', 'index.html', 'manifest.webmanifest', 'favicon.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'].map((p) => new URL(p, BASE).href);
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(SHELL).then((cache) => cache.addAll(CORE)).then(() => self.skipWaiting()));

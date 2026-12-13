@@ -76,21 +76,10 @@ code { background: #eef4fb; padding: 1px 5px; border-radius: 6px; font-size: 0.9
 .icon-btn .dot { position: absolute; top: 8px; right: 9px; width: 10px; height: 10px; border-radius: 50%; background: #ff3b5c; border: 2px solid #fff; }
 
 /* ---------- Marca ---------- */
-.logo { display: flex; align-items: center; gap: 6px; }
-.logo-mark { width: 52px; height: auto; flex-shrink: 0; }
-.logo-text { display: flex; flex-direction: column; line-height: 0.9; font-family: 'Nunito', sans-serif; }
-.logo-text b { font-weight: 900; font-size: 22px; color: var(--blue-dark); letter-spacing: -0.4px; }
-.logo-text em { font-weight: 900; font-style: italic; color: #f0b400; }
-.logo-text small { font-family: 'Barlow', sans-serif; font-size: 10.5px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: var(--muted); margin-top: 3px; }
-.logo-header .logo-mark path:first-child { stroke: #1d6fe8; }
-.logo-splash { flex-direction: column; gap: 0; }
-.logo-splash .logo-mark { width: 150px; filter: drop-shadow(0 6px 10px rgba(0, 40, 110, 0.25)); }
-.logo-splash .logo-text { align-items: center; }
-.logo-splash .logo-text b { font-size: 56px; color: #fff; text-shadow: 0 4px 12px rgba(0, 40, 110, 0.35); }
-.logo-splash .logo-text em { color: var(--yellow); text-shadow: 0 4px 12px rgba(120, 80, 0, 0.35); }
-.logo-splash .logo-text small { color: #fff; font-size: 13px; letter-spacing: 4px; margin-top: 8px; opacity: 0.92; }
-.logo-drawer .logo-mark { width: 46px; }
-.logo-drawer .logo-mark path:first-child { stroke: #1d6fe8; }
+.logo { display: flex; align-items: center; justify-content: center; }
+.logo-img { display: block; width: auto; height: 86px; object-fit: contain; filter: drop-shadow(0 3px 6px rgba(0, 40, 110, 0.18)); }
+.logo-splash .logo-img { height: min(34dvh, 270px); filter: drop-shadow(0 8px 16px rgba(0, 30, 90, 0.35)); }
+.logo-drawer .logo-img { height: 80px; }
 
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 
@@ -511,7 +500,7 @@ code { background: #eef4fb; padding: 1px 5px; border-radius: 6px; font-size: 0.9
   .cat-emoji { font-size: 33px; }
   .cat-tile b { font-size: 12.5px; }
   .home-hero-copy h1 { font-size: 30px; }
-  .logo-splash .logo-text b { font-size: 46px; }
+  .logo-splash .logo-img { height: min(30dvh, 220px); }
   .action-icon { width: 50px; height: 50px; }
   .rec-copy b, .itin-copy b { font-size: 21px; }
 }
