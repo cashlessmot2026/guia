@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Bell, Clock, Coffee, Globe, MapPin, Menu, MessageCircle, Search } from 'lucide-react';
+import { ArrowRight, Bell, Clock, Coffee, Download, Globe, MapPin, Menu, MessageCircle, Search, X } from 'lucide-react';
 import { useApp } from '../context.js';
 import { go } from '../lib/router.js';
 import { sized } from '../lib/geo.js';
@@ -7,9 +7,13 @@ import { activeBanners, childrenOf, openLink, openSection } from '../lib/section
 import { Logo } from '../components/Brand.jsx';
 import { Rating, SectionTitle } from '../components/ui.jsx';
 import { IMG } from '../data/seed.js';
+import { useLocalState } from '../lib/store.js';
+import { isIOS } from '../lib/install.js';
 
 export default function Home() {
-  const { catalog, publicBusinesses, profile, openDrawer, openNotifications, openLanguage, hasNotifications, openChat, t, tr } = useApp();
+  const { catalog, publicBusinesses, profile, openDrawer, openNotifications, openLanguage, hasNotifications, openChat, install, canInstall, canPrompt, t, tr } = useApp();
+  const [installHidden, setInstallHidden] = useLocalState('sax-install-hidden', false);
+  const showInstall = canInstall && !installHidden && (canPrompt || isIOS);
   const [query, setQuery] = useState('');
   const featured = catalog.places.filter((p) => p.featured);
   const recommended = featured.length ? featured : catalog.places.slice(0, 5);
@@ -56,6 +60,15 @@ export default function Home() {
           </button>
         ))}
       </div>
+
+      {showInstall && (
+        <div className="install-banner">
+          <span className="install-banner-icon"><Download size={24} /></span>
+          <div className="install-banner-copy"><b>{t('Lleva Livingsai en tu celular')}</b><small>{t('Ábrela como app, incluso sin internet.')}</small></div>
+          <button className="btn btn-yellow btn-sm" onClick={install}>{t('Instalar app')}</button>
+          <button className="install-banner-close" onClick={() => setInstallHidden(true)} aria-label={t('Cerrar')}><X size={16} /></button>
+        </div>
+      )}
 
       <button className="rest-banner" onClick={() => go('descanso')}>
         <span className="rest-banner-icon"><Coffee size={30} strokeWidth={2.4} /></span>

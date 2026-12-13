@@ -5,6 +5,7 @@ import { go } from '../lib/router.js';
 import { LANGS } from '../lib/i18n.js';
 import { Logo } from './Brand.jsx';
 import { Sheet } from './ui.jsx';
+import { isInAppBrowser, isIOS } from '../lib/install.js';
 
 export function ChatAgent({ open, history, onSend, onClose }) {
   const { t } = useApp();
@@ -42,7 +43,7 @@ export function ChatAgent({ open, history, onSend, onClose }) {
 }
 
 export function Drawer({ open, onClose, onLanguage }) {
-  const { install, isAdmin, t, lang } = useApp();
+  const { install, canInstall, isAdmin, t, lang } = useApp();
   if (!open) return null;
   const link = (path) => () => { onClose(); go(path); };
   const items = [
@@ -57,7 +58,7 @@ export function Drawer({ open, onClose, onLanguage }) {
         <nav>{items.map(([label, Icon, path]) => <button key={label} onClick={link(path)}><Icon size={21} />{t(label)}</button>)}</nav>
         <div className="drawer-foot">
           <button onClick={() => { onClose(); onLanguage(); }}><Globe size={20} />{t('Idioma')}: {current?.flag} {current?.label}</button>
-          <button onClick={() => { onClose(); install(); }}><Download size={20} />{t('Instalar aplicación')}</button>
+          {canInstall && <button onClick={() => { onClose(); install(); }}><Download size={20} />{t('Instalar aplicación')}</button>}
           <button onClick={link('admin')}><Crown size={20} />{isAdmin ? t('Panel Admin') : t('Acceso administrador')}</button>
           <small>Livingsai · v3.0</small>
         </div>
@@ -99,14 +100,56 @@ export function Notifications({ open, onClose, items }) {
 }
 
 export function InstallHelp({ open, onClose }) {
-  const { t } = useApp();
+  const { t, canInstall, canPrompt, promptInstall } = useApp();
+  const [waitedLong, setWaitedLong] = useState(false);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!open || canPrompt) return undefined;
+    setWaitedLong(false);
+    const timer = setTimeout(() => setWaitedLong(true), 6000);
+    return () => clearTimeout(timer);
+  }, [open, canPrompt]);
+
+  const installNow = async () => {
+    const outcome = await promptInstall();
+    if (outcome) onClose();
+  };
+  const copyLink = async () => {
+    try { await navigator.clipboard.writeText(window.location.href.split('#')[0]); setCopied(true); } catch { /* sin portapapeles */ }
+  };
+
+  let body;
+  if (!canInstall) {
+    body = <p className="install-lead"><Check size={18} /> {t('Ya estás usando Livingsai como app instalada.')}</p>;
+  } else if (isInAppBrowser) {
+    body = (<>
+      <p className="install-lead">{t('Este navegador no permite instalar apps. Abre esta página en Chrome (Android) o Safari (iPhone).')}</p>
+      <button className="btn btn-primary full" onClick={copyLink}>{copied ? t('Enlace copiado') : t('Copiar enlace')}</button>
+    </>);
+  } else if (isIOS) {
+    body = (<>
+      <p className="install-lead">{t('En iPhone la app se instala desde Safari en 3 pasos:')}</p>
+      <div className="install-step"><b>1.</b> {t('Toca el botón Compartir')} <Share size={16} /></div>
+      <div className="install-step"><b>2.</b> {t('Elige “Añadir a pantalla de inicio”.')}</div>
+      <div className="install-step"><b>3.</b> {t('Toca “Añadir”. ¡Listo!')}</div>
+    </>);
+  } else {
+    body = (<>
+      <p className="install-lead">{t('Instálala gratis: abre más rápido, ocupa poco espacio y funciona sin internet.')}</p>
+      <button className="btn btn-yellow full install-now" onClick={installNow} disabled={!canPrompt}>
+        <Download size={22} /> {canPrompt ? t('Instalar app') : t('Preparando instalación…')}
+      </button>
+      {!canPrompt && waitedLong && (
+        <div className="install-step">{t('Si el botón no se activa, abre el menú ⋮ de Chrome y toca “Instalar aplicación”.')}</div>
+      )}
+    </>);
+  }
+
   return (
     <Sheet open={open} onClose={onClose} title={t('Instalar la app')}>
       <div className="install-help">
-        <div className="install-step"><b>iPhone / iPad (Safari)</b><p><Share size={15} /> {t('Toca Compartir y elige “Añadir a pantalla de inicio”.')}</p></div>
-        <div className="install-step"><b>Android (Chrome)</b><p>{t('Abre el menú ⋮ y elige “Instalar aplicación”.')}</p></div>
-        <div className="install-step"><b>{t('Computador (Chrome / Edge)')}</b><p>{t('Usa el icono de instalación en la barra de direcciones.')}</p></div>
-        <button className="btn btn-primary full" onClick={onClose}>{t('Entendido')}</button>
+        <div className="install-logo"><Logo variant="install" /></div>
+        {body}
       </div>
     </Sheet>
   );

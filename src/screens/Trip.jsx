@@ -7,7 +7,7 @@ import { downloadOffline } from '../lib/offline.js';
 import { PageHeader } from '../components/ui.jsx';
 
 export default function Trip() {
-  const { profile, setProfile, trip, placesById, catalog, openChat, notify, install, offlineReady, setOfflineReady, t } = useApp();
+  const { profile, setProfile, trip, placesById, catalog, openChat, notify, install, canInstall, offlineReady, setOfflineReady, t } = useApp();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(profile.name || '');
   const [progress, setProgress] = useState(null);
@@ -91,7 +91,7 @@ export default function Trip() {
         <MessageCircle className="help-icon" size={96} strokeWidth={1.6} />
       </button>
 
-      <button className="install-row" onClick={install}><Smartphone size={20} /> {t('Instalar Livingsai en tu teléfono')} <ArrowRight size={16} /></button>
+      {canInstall && <button className="install-row" onClick={install}><Smartphone size={20} /> {t('Instalar Livingsai en tu teléfono')} <ArrowRight size={16} /></button>}
     </div>
   );
 }

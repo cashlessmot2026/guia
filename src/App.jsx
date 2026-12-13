@@ -7,6 +7,7 @@ import { checkIsAdmin, fallbackCatalog, fetchCatalog, subscribeCatalog } from '.
 import { supabase } from './lib/supabase.js';
 import { buildAgentReply, WELCOME } from './lib/agent.js';
 import { detectLang, makeT, makeTr, localeOf } from './lib/i18n.js';
+import { useInstall } from './lib/install.js';
 import { BottomNav } from './components/ui.jsx';
 import { ChatAgent, Drawer, InstallHelp, LanguageSheet, Notifications } from './components/Overlays.jsx';
 import Splash from './screens/Splash.jsx';
@@ -55,7 +56,7 @@ export default function App() {
   const [notifOpen, setNotifOpen] = useState(false);
   const [installHelp, setInstallHelp] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
-  const [installPrompt, setInstallPrompt] = useState(null);
+  const { canPrompt, installed, promptInstall } = useInstall();
   const [toast, setToast] = useState('');
   const [session, setSession] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -92,11 +93,9 @@ export default function App() {
   useEffect(() => {
     const on = () => { setOnline(true); reload(); };
     const off = () => setOnline(false);
-    const prompt = (event) => { event.preventDefault(); setInstallPrompt(event); };
     window.addEventListener('online', on);
     window.addEventListener('offline', off);
-    window.addEventListener('beforeinstallprompt', prompt);
-    return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); window.removeEventListener('beforeinstallprompt', prompt); };
+    return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
   }, [reload]);
 
   // Ubicación aproximada solo si el usuario ya concedió el permiso (sin preguntar al abrir).
@@ -164,12 +163,21 @@ export default function App() {
     setChatHistory((h) => [...h, { from: 'user', text }, { from: 'bot', text: reply }].slice(-40));
   };
   const openChat = (question) => { setChatOpen(true); if (question) sendChat(question); };
+  // Con el aviso de Chrome listo abre directamente el diálogo "Instalar app";
+  // si aún no llega (o es iPhone), abre la hoja de instalación.
   const install = async () => {
-    if (!installPrompt) { setInstallHelp(true); return; }
-    installPrompt.prompt();
-    await installPrompt.userChoice.catch(() => {});
-    setInstallPrompt(null);
+    if (canPrompt) {
+      const outcome = await promptInstall();
+      if (outcome === 'accepted') return;
+      if (outcome) return; // el usuario dijo que no: no insistir
+    }
+    setInstallHelp(true);
   };
+  useEffect(() => {
+    const done = () => { setInstallHelp(false); notify(t('¡Livingsai quedó instalada en tu teléfono!')); };
+    window.addEventListener('sax-installed', done);
+    return () => window.removeEventListener('sax-installed', done);
+  }, [notify, t]);
 
   const notifications = useMemo(() => {
     const items = [];
@@ -189,7 +197,7 @@ export default function App() {
     reservations, addReservation, profile, setProfile, offlineReady, setOfflineReady, userPos,
     openChat, openDrawer: () => setDrawerOpen(true), openLanguage: () => setLangOpen(true),
     openNotifications: () => { setNotifOpen(true); setSeenNotifs(notifSignature); },
-    hasNotifications: seenNotifs !== notifSignature, install, session, isAdmin,
+    hasNotifications: seenNotifs !== notifSignature, install, canInstall: !installed, canPrompt, promptInstall, session, isAdmin,
     lang, setLang, t, tr, locale,
   };
 

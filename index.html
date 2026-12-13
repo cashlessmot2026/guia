@@ -19,6 +19,18 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preconnect" href="https://images.unsplash.com" />
     <title>Livingsai</title>
+    <script>
+      // Guarda el aviso de instalación de Chrome lo antes posible (src/lib/install.js lo usa).
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        window.__saxInstallPrompt = e;
+        window.dispatchEvent(new Event('sax-installable'));
+      });
+      window.addEventListener('appinstalled', function () {
+        window.__saxInstallPrompt = null;
+        window.dispatchEvent(new Event('sax-installed'));
+      });
+    </script>
   </head>
   <body>
     <div id="root"></div>
