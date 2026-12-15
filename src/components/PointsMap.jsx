@@ -30,7 +30,7 @@ function useBaseToggle(mapRef, layersRef) {
 
 const pinIcon = (p, active) => L.divIcon({
   className: 'rp-wrap',
-  html: `<div class="rp-pin ${active ? 'is-active' : ''}" style="--c:${escapeHtml(p.color || '#1668f0')}"><span>${escapeHtml(p.emoji || '📍')}</span></div>${active ? `<b class="rp-label">${escapeHtml(p.name)}</b>` : ''}`,
+  html: `<div class="rp-pin ${active ? 'is-active' : ''}" style="--c:${escapeHtml(p.color || '#1668f0')}"><span>${p.icon ? `<img src="${escapeHtml(p.icon)}" alt="">` : escapeHtml(p.emoji || '📍')}</span></div>${active ? `<b class="rp-label">${escapeHtml(p.name)}</b>` : ''}`,
   iconSize: [40, 48], iconAnchor: [20, 46],
 });
 

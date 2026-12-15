@@ -4,14 +4,16 @@ import { useApp } from '../context.js';
 import { Logo } from '../components/Brand.jsx';
 import { LANGS } from '../lib/i18n.js';
 import { IMG } from '../data/seed.js';
+import { MEDIA_KEYS, savedImage } from '../lib/siteMedia.js';
 
 export default function Splash({ onStart }) {
-  const { t, lang, setLang, install, canInstall, canPrompt } = useApp();
+  const { catalog, t, lang, setLang, install, canInstall, canPrompt } = useApp();
+  const background = savedImage(catalog.settings, MEDIA_KEYS.splash) || IMG.dock;
   return (
-    <div className="splash" style={{ backgroundImage: `linear-gradient(180deg, rgba(11,79,216,.94) 0%, rgba(22,104,240,.6) 38%, rgba(0,0,0,0) 62%, rgba(11,40,110,.55) 100%), url(${IMG.dock})` }}>
+    <div className="splash" style={{ backgroundImage: `linear-gradient(180deg, rgba(11,79,216,.94) 0%, rgba(22,104,240,.6) 38%, rgba(0,0,0,0) 62%, rgba(11,40,110,.55) 100%), url(${background})` }}>
       <div className="splash-top">
         <Logo variant="splash" />
-        <p className="splash-claim">Living San Andrés</p>
+        <p className="splash-claim">{t('Living San Andrés')}</p>
         <p className="splash-sub">{t('Más que un souvenir, una experiencia')}</p>
       </div>
       <div className="splash-bottom">

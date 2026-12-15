@@ -1,35 +1,11 @@
 import { useApp } from '../context.js';
-import { sized } from '../lib/geo.js';
 import { openSection } from '../lib/sections.js';
-import welcomeArt from '../assets/cards/welcome.webp';
-import exploreArt from '../assets/cards/explore.webp';
-import cultureArt from '../assets/cards/culture.webp';
-import kriolArt from '../assets/cards/kriol.webp';
-import tipsArt from '../assets/cards/tips.webp';
+import { SECTION_ART, sectionCardImage } from '../lib/siteMedia.js';
 
 // Tarjetas de la portada según el cartel "Living San Andrés": foto arriba,
 // panel con borde curvo, título, frase corta y olas de color abajo.
-// Las 5 tarjetas principales usan la foto y la frase del cartel; una tarjeta
-// nueva creada desde el admin usa su propia imagen y su subtítulo.
-const ART = {
-  welcome: { img: welcomeArt, line: 'Descubre la magia del Caribe', look: 'cream' },
-  explore: { img: exploreArt, line: 'Aventuras bajo el mar', look: 'sky' },
-  culture: { img: cultureArt, line: 'Vive nuestras raíces', look: 'sun' },
-  kriol: { img: kriolArt, line: 'Aprende nuestra lengua', look: 'sky' },
-  tips: { img: tipsArt, line: 'Tips para tu viaje', look: 'sand' },
-};
+// La foto se cambia en Panel Admin → Imágenes; la frase, en Textos.
 const LOOK_BY_TONE = { yellow: 'sun', blue: 'sky', white: 'cream' };
-
-// Foto de la tarjeta en la portada: la que subió el admin (Dashboard → Contenido →
-// Tarjetas, guardada en app_settings como card_image_<id>), si no la del cartel,
-// y si no la imagen de la sección.
-export const cardImageKey = (id) => `card_image_${id}`;
-export const cartelImage = (id) => ART[id]?.img || '';
-export function cardImage(section, settings = {}) {
-  const custom = settings[cardImageKey(section.id)];
-  if (typeof custom === 'string' && custom) return custom;
-  return cartelImage(section.id) || (section.image ? sized(section.image, 600) : '');
-}
 
 function Waves() {
   return (
@@ -46,10 +22,10 @@ export function LandingCards({ items, sections }) {
   return (
     <div className="land-cards">
       {items.map((s) => {
-        const art = ART[s.id];
+        const art = SECTION_ART[s.id];
         const look = art?.look || LOOK_BY_TONE[s.tone] || 'sky';
-        const line = art ? t(art.line) : tr(s, 'subtitle');
-        const img = cardImage(s, catalog.settings);
+        const line = art?.line ? t(art.line) : tr(s, 'subtitle');
+        const img = sectionCardImage(s, catalog.settings);
         return (
           <button key={s.id} className={`land-card look-${look}`} onClick={() => openSection(s, sections)}>
             {img && <img className="land-card-img" src={img} alt="" loading="lazy" decoding="async" />}

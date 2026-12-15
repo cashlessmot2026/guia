@@ -326,12 +326,27 @@ export function detectLang() {
 
 const fill = (text, vars) => (vars ? String(text).replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? '')) : text);
 
-// t('texto en español', { variables }) → texto en el idioma activo.
-export function makeT(lang) {
+// Texto por defecto (sin cambios del admin) de una clave en un idioma.
+export function defaultText(lang, key) {
   const index = ORDER.indexOf(lang);
+  const row = DICT[key];
+  return index >= 0 && row ? row[index] || key : key;
+}
+
+// Claves que el admin puede editar en Panel Admin → Textos: las del diccionario
+// y cualquier otra que la app haya mostrado en esta sesión.
+export const DICT_KEYS = Object.keys(DICT);
+export const USED_KEYS = new Set();
+
+// t('texto en español', { variables }) → texto en el idioma activo.
+// `overrides` = app_settings.site_texts: { es: { clave: 'texto' }, en: { … } }
+// con los textos que el admin cambió; tienen prioridad sobre el diccionario.
+export function makeT(lang, overrides) {
+  const own = (overrides && typeof overrides === 'object' && overrides[lang]) || {};
   return (key, vars) => {
-    const row = DICT[key];
-    const text = index >= 0 && row ? row[index] || key : key;
+    USED_KEYS.add(key);
+    const custom = own[key];
+    const text = typeof custom === 'string' && custom.trim() ? custom : defaultText(lang, key);
     return fill(text, vars);
   };
 }

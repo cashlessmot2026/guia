@@ -6,8 +6,8 @@ import { LANGS } from '../lib/i18n.js';
 import { deleteRow, reorderRows, saveBanner, saveRestCategory, saveRestPoint, saveSection, setSetting, uploadImage } from '../lib/api.js';
 import { LocationPicker } from '../components/PointsMap.jsx';
 import { Sheet } from '../components/ui.jsx';
-import { cardImage, cardImageKey, cartelImage } from '../components/LandingCards.jsx';
-import { childrenOf } from '../lib/sections.js';
+import { MEDIA_KEYS, restIcon } from '../lib/siteMedia.js';
+import { ImageSlot, ImagesAdmin, ItinerariesAdmin, PlacesAdmin, TextsAdmin } from './AdminMedia.jsx';
 
 const byOrder = (a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0);
 const slugify = (text) => String(text || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
@@ -28,7 +28,7 @@ function NeedsSql() {
   );
 }
 
-function useSaver() {
+export function useSaver() {
   const { reload, notify } = useApp();
   const [busy, setBusy] = useState(false);
   const run = async (fn, okMessage, onDone) => {
@@ -41,7 +41,7 @@ function useSaver() {
 }
 
 // ---------- Campos reutilizables ----------
-export function ImageInput({ value, onChange, folder = 'contenido', preview = '' }) {
+export function ImageInput({ value, onChange, folder = 'contenido', preview = '', placeholder = '' }) {
   const { notify } = useApp();
   const [uploading, setUploading] = useState(false);
   const upload = async (event) => {
@@ -55,7 +55,7 @@ export function ImageInput({ value, onChange, folder = 'contenido', preview = ''
   };
   return (
     <div className="image-field">
-      {value || preview ? <img src={sized(value || preview, 300)} alt="" /> : <div className="img-placeholder">Sin imagen</div>}
+      {value || preview ? <img src={sized(value || preview, 300)} alt="" /> : <div className={`img-placeholder ${placeholder ? 'is-emoji' : ''}`}>{placeholder || 'Sin imagen'}</div>}
       <div>
         <label className="btn btn-light btn-sm"><Upload size={16} /> {uploading ? 'Subiendo…' : 'Subir foto'}<input type="file" accept="image/*" hidden onChange={upload} /></label>
         <input value={value || ''} onChange={(event) => onChange(event.target.value)} placeholder="o pega una URL" />
@@ -127,22 +127,26 @@ function MoveButtons({ list, index, table }) {
   );
 }
 
-// ---------- Contenido: menú, banners y portada ----------
+// ---------- Contenido: todo lo que se ve en la página ----------
+const CONTENT_TABS = [['menu', 'Menú y textos de secciones'], ['imagenes', 'Imágenes'], ['textos', 'Textos de la página'], ['lugares', 'Lugares'], ['itinerarios', 'Itinerarios'], ['banners', 'Banners']];
+
 export function ContentAdmin() {
   const [tab, setTab] = useState('menu');
   return (
     <>
-      <div className="seg four">
-        {[['menu', 'Menú'], ['tarjetas', 'Tarjetas'], ['banners', 'Banners'], ['portada', 'Portada']].map(([id, label]) => (
+      <div className="seg scroll">
+        {CONTENT_TABS.map(([id, label]) => (
           <button key={id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>{label}</button>
         ))}
       </div>
       <div className="adm-body">
         <NeedsSql />
         {tab === 'menu' && <SectionsAdmin />}
+        {tab === 'imagenes' && <ImagesAdmin />}
+        {tab === 'textos' && <TextsAdmin />}
+        {tab === 'lugares' && <PlacesAdmin />}
+        {tab === 'itinerarios' && <ItinerariesAdmin />}
         {tab === 'banners' && <BannersAdmin />}
-        {tab === 'tarjetas' && <CardsAdmin />}
-        {tab === 'portada' && <CoverAdmin />}
       </div>
     </>
   );
@@ -246,7 +250,7 @@ function SectionForm({ section, sections, onClose }) {
           </div>
           <LinkField value={form.link} onChange={(link) => setForm({ ...form, link })} sections={sections.filter((s) => s.id !== form.id)} />
         </>}
-        <div className="field"><span>Imagen de portada</span><ImageInput value={form.image} onChange={(image) => setForm({ ...form, image })} /></div>
+        <div className="field"><span>Imagen de portada</span><ImageInput value={form.image} onChange={(image) => setForm({ ...form, image })} /><small className="muted">Si en Contenido → Imágenes subiste una foto para esta sección (encabezado o tarjeta), esa tiene prioridad. Las tarjetas que vienen de los carteles también se cambian allí.</small></div>
         {isNew && <label className="field"><span>Identificador (opcional, para enlaces)</span><input value={form.id} onChange={set('id')} placeholder={slugify(form.title) || 'mi-tarjeta'} /></label>}
         <label className="check"><input type="checkbox" checked={!!form.active} onChange={set('active')} /> Publicada (visible para turistas)</label>
         <button className="btn btn-primary full" disabled={busy}>{busy ? 'Guardando…' : 'Guardar'}</button>
@@ -310,52 +314,10 @@ function BannerForm({ banner, sections, count, onClose }) {
   );
 }
 
-// Fotos de las tarjetas de la portada (las del cartel "Living San Andrés").
-export function CardsAdmin() {
-  const { catalog } = useApp();
-  const cards = childrenOf(catalog.sections || [], null);
-  return (
-    <>
-      <p className="hint">Cambia la foto de cada tarjeta del inicio. Funciona mejor una foto casi cuadrada: se ve la parte de arriba y la de abajo queda tapada por el título. El título y la frase se editan en la pestaña Menú.</p>
-      {cards.map((s) => <CardImageEditor key={s.id} section={s} />)}
-    </>
-  );
-}
-
-function CardImageEditor({ section }) {
-  const { catalog } = useApp();
-  const key = cardImageKey(section.id);
-  const saved = typeof catalog.settings[key] === 'string' ? catalog.settings[key] : '';
-  const [image, setImage] = useState(saved);
-  const [busy, run] = useSaver();
-  useEffect(() => { setImage(saved); }, [saved]);
-  const current = image || cardImage(section, {});
-  const original = cartelImage(section.id) ? 'la foto del cartel' : 'la imagen de la sección';
-  return (
-    <div className="adm-card form card-img-editor">
-      <div className="card-img-head">
-        <b>{section.title}</b>
-        <small>{image ? (image === saved ? 'Foto personalizada' : 'Foto nueva sin guardar') : `Usando ${original}`}</small>
-      </div>
-      <ImageInput value={image} onChange={setImage} folder="tarjetas" preview={current} />
-      <button className="btn btn-primary full" disabled={busy || image === saved} onClick={() => run(() => setSetting(key, image || ''), 'Foto de la tarjeta actualizada')}>Guardar foto</button>
-      {saved && <button className="btn btn-ghost full" disabled={busy} onClick={() => { setImage(''); run(() => setSetting(key, ''), `Se usará ${original}`); }}>Volver a {original}</button>}
-    </div>
-  );
-}
-
-function CoverAdmin() {
-  const { catalog } = useApp();
-  const [image, setImage] = useState(catalog.settings.hero_image || '');
-  const [busy, run] = useSaver();
-  return (
-    <div className="adm-card form">
-      <b>Foto de portada de Inicio</b>
-      <ImageInput value={image} onChange={setImage} folder="portada" />
-      <button className="btn btn-primary full" disabled={busy} onClick={() => run(() => setSetting('hero_image', image || ''), 'Portada actualizada')}>Guardar portada</button>
-      {image && <button className="btn btn-ghost full" disabled={busy} onClick={() => { setImage(''); run(() => setSetting('hero_image', ''), 'Se usará la foto original'); }}>Usar la foto original</button>}
-    </div>
-  );
+function RestIconPreview({ icon, emoji, color }) {
+  return icon
+    ? <img className="adm-icon-img" src={icon} alt="" style={color ? { boxShadow: `0 0 0 2px ${color}` } : undefined} />
+    : <span className="adm-emoji" style={color ? { boxShadow: `inset 0 0 0 2px ${color}` } : undefined}>{emoji || '📍'}</span>;
 }
 
 // ---------- Mapa de descanso: puntos y categorías ----------
@@ -399,7 +361,7 @@ function PointsAdmin() {
       <div className="adm-card list-card">
         {list.map((p) => (
           <button key={p.id} className={`adm-row adm-row-main ${p.active ? '' : 'is-off'}`} onClick={() => setEditing(p)}>
-            <span className="adm-emoji">{catById[p.categoryId]?.emoji || '📍'}</span>
+            <RestIconPreview icon={restIcon(catalog.settings, p.id, p.categoryId)} emoji={catById[p.categoryId]?.emoji} />
             <div><b>{p.name}</b><small className="muted">{catById[p.categoryId]?.name || 'Sin categoría'} · {Number(p.lat).toFixed(4)}, {Number(p.lng).toFixed(4)}</small>{!p.active && <em className="off-tag"><EyeOff size={12} /> Oculto</em>}</div>
             <Pencil size={18} className="muted-icon" />
           </button>
@@ -473,6 +435,7 @@ function PointForm({ point, categories, onClose }) {
         {paste && !parseCoords(paste) && <p className="hint">No encontré coordenadas en ese texto. Los enlaces cortos (maps.app.goo.gl) hay que abrirlos primero y copiar el enlace largo.</p>}
         <label className="check"><input type="checkbox" checked={!!form.active} onChange={set('active')} /> Visible en el mapa</label>
         <button className="btn btn-primary full" disabled={busy}>{busy ? 'Guardando…' : 'Guardar punto'}</button>
+        {point?.id && <ImageSlot title="Icono propio de este punto (opcional)" settingKey={MEDIA_KEYS.restPoint(point.id)} emoji={categories.find((c) => c.id === form.categoryId)?.emoji || '📍'} fallbackLabel="el icono de la categoría" folder="iconos" />}
         {point?.id && <button type="button" className="btn btn-ghost full danger" onClick={remove} disabled={busy}><Trash2 size={17} /> Eliminar punto</button>}
       </form>
     </Sheet>
@@ -489,7 +452,7 @@ function CategoriesAdmin() {
       <div className="adm-card list-card">
         {cats.map((c, i) => (
           <div key={c.id} className={`adm-row ${c.active ? '' : 'is-off'}`}>
-            <span className="adm-emoji" style={{ boxShadow: `inset 0 0 0 2px ${c.color}` }}>{c.emoji}</span>
+            <RestIconPreview icon={restIcon(catalog.settings, null, c.id)} emoji={c.emoji} color={c.color} />
             <div><b>{c.name}</b><small className="muted">{counts[c.id] || 0} punto(s){!c.active ? ' · Oculta' : ''}</small></div>
             <div className="adm-actions">
               <MoveButtons list={cats} index={i} table="rest_categories" />
@@ -531,6 +494,7 @@ function CategoryForm({ category, categories, count, onClose }) {
         </div>
         <label className="check"><input type="checkbox" checked={!!form.active} onChange={(event) => setForm({ ...form, active: event.target.checked })} /> Visible</label>
         <button className="btn btn-primary full" disabled={busy}>{busy ? 'Guardando…' : 'Guardar categoría'}</button>
+        {!isNew && <ImageSlot title="Icono con imagen (reemplaza el emoji)" settingKey={MEDIA_KEYS.restCategory(form.id)} emoji={form.emoji} fallbackLabel="el emoji" folder="iconos" />}
         {!isNew && <button type="button" className="btn btn-ghost full danger" onClick={remove} disabled={busy}><Trash2 size={17} /> Eliminar categoría</button>}
       </form>
     </Sheet>

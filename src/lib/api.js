@@ -300,6 +300,28 @@ export async function reorderBusinesses(ids) {
   if (failed) throw failed.error;
 }
 
+// Lugares e itinerarios: el admin edita textos e imagen de los que ya existen.
+// Con RLS, un usuario sin permiso no recibe error sino 0 filas: se avisa.
+async function updateOwn(table, id, row) {
+  const { data, error } = await supabase.from(table).update(row).eq('id', id).select('id');
+  if (error) throw error;
+  if (!data?.length) throw new Error('No se guardó: revisa que tu usuario sea administrador.');
+}
+
+export async function savePlace(p) {
+  return updateOwn('places', p.id, {
+    name: p.name?.trim(), tagline: p.tagline || null, area: p.area || null, duration: p.duration || null,
+    description: p.description || null, tip: p.tip || null, image_url: p.image || null, featured: !!p.featured,
+  });
+}
+
+export async function saveItinerary(it) {
+  return updateOwn('itineraries', it.id, {
+    title: it.title?.trim(), subtitle: it.subtitle || null, badge: it.badge || null, duration: it.duration || null,
+    description: it.description || null, image_url: it.image || null,
+  });
+}
+
 export async function setSetting(key, value) {
   const { error } = await supabase.from('app_settings').upsert({ key, value });
   if (error) throw error;

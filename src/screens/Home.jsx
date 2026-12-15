@@ -51,7 +51,7 @@ export default function Home() {
 
       <section className="living">
         <div className="living-head">
-          <h2>Living San Andrés</h2>
+          <h2>{t('Living San Andrés')}</h2>
           <p>{t('Más que un souvenir, una experiencia')}</p>
         </div>
         <LandingCards items={tiles} sections={catalog.sections || []} />

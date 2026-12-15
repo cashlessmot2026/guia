@@ -5,10 +5,15 @@ import { distanceKm, formatKm, telUrl } from '../lib/geo.js';
 import PointsMap from '../components/PointsMap.jsx';
 import { EmptyState, PageHeader } from '../components/ui.jsx';
 import { RichText } from './Section.jsx';
+import { restIcon } from '../lib/siteMedia.js';
 
 const normalize = (text) => String(text || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const coordDirections = (p) => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
 const coordSearch = (p) => `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
+
+function CatIcon({ emoji, icon }) {
+  return icon ? <img className="pill-icon" src={icon} alt="" /> : emoji;
+}
 
 export default function RestMap({ query }) {
   const { catalog, t, tr, notify } = useApp();
@@ -28,11 +33,11 @@ export default function RestMap({ query }) {
     .filter((p) => p.active !== false && p.lat != null && p.lng != null && (!p.categoryId || catById[p.categoryId]))
     .map((p) => {
       const c = catById[p.categoryId];
-      return { ...p, emoji: c?.emoji || '📍', color: c?.color || '#1668f0', catName: c ? tr(c, 'name') : '', km: distanceKm(userPos, p) };
+      return { ...p, emoji: c?.emoji || '📍', icon: restIcon(catalog.settings, p.id, p.categoryId), color: c?.color || '#1668f0', catName: c ? tr(c, 'name') : '', km: distanceKm(userPos, p) };
     })
     .filter((p) => (cat === 'todo' || p.categoryId === cat) && (!term || normalize(`${p.name} ${tr(p, 'note')} ${p.note} ${p.catName}`).includes(term)))
     .sort((a, b) => (a.km != null && b.km != null ? a.km - b.km : (catById[a.categoryId]?.sortOrder ?? 99) - (catById[b.categoryId]?.sortOrder ?? 99) || a.sortOrder - b.sortOrder)),
-  [catalog.restPoints, catById, cat, term, userPos, tr]);
+  [catalog.restPoints, catalog.settings, catById, cat, term, userPos, tr]);
 
   const active = points.find((p) => p.id === activeId);
   const select = (p) => {
@@ -61,7 +66,7 @@ export default function RestMap({ query }) {
       </div>
       <div className="pills">
         <button className={cat === 'todo' ? 'selected' : ''} onClick={() => setCat('todo')}>{t('Todos')}</button>
-        {categories.map((c) => <button key={c.id} className={cat === c.id ? 'selected' : ''} onClick={() => { setCat(c.id); setActiveId(null); }}>{c.emoji} {tr(c, 'name')}</button>)}
+        {categories.map((c) => <button key={c.id} className={cat === c.id ? 'selected' : ''} onClick={() => { setCat(c.id); setActiveId(null); }}><CatIcon emoji={c.emoji} icon={restIcon(catalog.settings, null, c.id)} /> {tr(c, 'name')}</button>)}
       </div>
 
       <div className="map-frame" ref={mapRef}>
@@ -71,7 +76,7 @@ export default function RestMap({ query }) {
 
       {active && (
         <div className="rest-card card-pop">
-          <span className="rest-card-emoji" style={{ '--c': active.color }}>{active.emoji}</span>
+          <span className="rest-card-emoji" style={{ '--c': active.color }}>{active.icon ? <img src={active.icon} alt="" /> : active.emoji}</span>
           <div className="rest-card-copy">
             <b>{active.name}</b>
             <small>{active.catName}{active.km != null ? ` · ${formatKm(active.km)}` : ''}</small>
@@ -97,7 +102,7 @@ export default function RestMap({ query }) {
       <div className="row-list">
         {points.map((p) => (
           <button key={p.id} className={`row-card rest-row ${p.id === activeId ? 'is-active' : ''}`} onClick={() => select(p)}>
-            <span className="rest-row-emoji" style={{ '--c': p.color }}>{p.emoji}</span>
+            <span className="rest-row-emoji" style={{ '--c': p.color }}>{p.icon ? <img src={p.icon} alt="" loading="lazy" /> : p.emoji}</span>
             <div><b>{p.name}</b><small>{p.catName}{p.km != null ? ` · ${formatKm(p.km)}` : ''}{(tr(p, 'note') || p.note) ? ` · ${tr(p, 'note') || p.note}` : ''}</small></div>
           </button>
         ))}

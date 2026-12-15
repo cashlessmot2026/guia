@@ -46,7 +46,8 @@ export default function App() {
   const [reservations, setReservations] = useLocalState('sax-reservations', []);
   const [profile, setProfile] = useLocalState('sax-profile', { name: '' });
   const [lang, setLang] = useLocalState('sax-lang', detectLang());
-  const t = useMemo(() => makeT(lang), [lang]);
+  const siteTexts = catalog.settings?.site_texts;
+  const t = useMemo(() => makeT(lang, siteTexts), [lang, siteTexts]);
   const tr = useMemo(() => makeTr(lang), [lang]);
   const locale = localeOf(lang);
   const [offlineReady, setOfflineReady] = useLocalState('sax-offline', null);

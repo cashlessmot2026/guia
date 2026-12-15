@@ -59,14 +59,14 @@ export function SiteFooter({ desktopOnly = false }) {
       <div className="site-footer-brand">
         <img src={logoUrl} alt="Livingsai · San Andrés" width="602" height="720" loading="lazy" decoding="async" />
         <div>
-          <b>Living San Andrés</b>
+          <b>{t('Living San Andrés')}</b>
           <span>{t('Más que un souvenir, una experiencia')}</span>
         </div>
       </div>
       <nav className="site-footer-links" aria-label="Enlaces">
         {FOOTER_LINKS.map(([label, path]) => <button key={path} onClick={() => go(path)}>{t(label)}</button>)}
       </nav>
-      <small>© {new Date().getFullYear()} Livingsai · San Andrés Isla, Colombia</small>
+      <small>© {new Date().getFullYear()} Livingsai · {t('San Andrés Isla, Colombia')}</small>
     </footer>
   );
 }
