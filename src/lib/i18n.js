@@ -17,6 +17,12 @@ const ORDER = ['en', 'pt', 'fr', 'ko', 'zh', 'ru'];
 const DICT = {
   // Marca y portada
   'Más que un souvenir, una experiencia': ["More than a souvenir. It's an experience", 'Mais que um souvenir, uma experiência', "Plus qu'un souvenir, une expérience", '기념품 그 이상, 하나의 경험', '不只是纪念品，更是一种体验', 'Больше, чем сувенир, — это впечатление'],
+  // Frases de las tarjetas de la portada
+  'Descubre la magia del Caribe': ['Discover the magic of the Caribbean', 'Descubra a magia do Caribe', 'Découvrez la magie des Caraïbes', '카리브해의 매력을 발견하세요', '发现加勒比的魅力', 'Откройте магию Карибов'],
+  'Aventuras bajo el mar': ['Adventures under the sea', 'Aventuras no fundo do mar', 'Aventures sous la mer', '바닷속 모험', '海底探险', 'Приключения под водой'],
+  'Vive nuestras raíces': ['Live our roots', 'Viva nossas raízes', 'Vivez nos racines', '우리의 뿌리를 경험하세요', '感受我们的根', 'Почувствуйте наши корни'],
+  'Aprende nuestro dialecto': ['Learn our language', 'Aprenda nosso idioma', 'Apprenez notre langue', '우리 말을 배워 보세요', '学习我们的语言', 'Выучите наш язык'],
+  'Tips para tu viaje': ['Tips for your trip', 'Dicas para sua viagem', 'Conseils pour votre voyage', '여행 팁', '旅行小贴士', 'Советы для поездки'],
   'Tu guía para vivir San Andrés Islas': ['Your guide to living San Andrés Island', 'Seu guia para viver San Andrés', 'Votre guide pour vivre San Andrés', '산안드레스 섬을 즐기는 가이드', '畅游圣安德烈斯岛的指南', 'Ваш гид по острову Сан-Андрес'],
   'Comenzar': ['Start', 'Começar', 'Commencer', '시작하기', '开始', 'Начать'],
   'Elige tu idioma': ['Choose your language', 'Escolha seu idioma', 'Choisissez votre langue', '언어를 선택하세요', '选择语言', 'Выберите язык'],

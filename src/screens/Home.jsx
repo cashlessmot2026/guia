@@ -4,7 +4,7 @@ import { useApp } from '../context.js';
 import { go } from '../lib/router.js';
 import { sized } from '../lib/geo.js';
 import { activeBanners, childrenOf, openLink } from '../lib/sections.js';
-import { SectionTiles } from './Section.jsx';
+import { LandingCards } from '../components/LandingCards.jsx';
 import { Logo } from '../components/Brand.jsx';
 import { Rating, SectionTitle } from '../components/ui.jsx';
 import { IMG } from '../data/seed.js';
@@ -49,11 +49,13 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="living-head">
-        <h2>Living San Andrés</h2>
-        <p>{t('Más que un souvenir, una experiencia')}</p>
-      </div>
-      <SectionTiles items={tiles} sections={catalog.sections || []} />
+      <section className="living">
+        <div className="living-head">
+          <h2>Living San Andrés</h2>
+          <p>{t('Más que un souvenir, una experiencia')}</p>
+        </div>
+        <LandingCards items={tiles} sections={catalog.sections || []} />
+      </section>
 
       {showInstall && (
         <div className="install-banner">
