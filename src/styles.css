@@ -709,6 +709,9 @@ code { background: #eef4fb; padding: 1px 5px; border-radius: 6px; font-size: 0.9
 
 .seg.four { grid-template-columns: repeat(4, 1fr); }
 .seg.four button { font-size: 13.5px; padding: 11px 2px; }
+.seg.five { grid-template-columns: repeat(5, 1fr); }
+.seg.five button { font-size: 12px; padding: 11px 1px; letter-spacing: -0.2px; overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 600px) { .seg.five button { font-size: 14px; } }
 .kriol-quick-title { font-size: 16.5px; color: var(--navy); }
 .kriol-dup { color: #8a5a00; }
 .link-btn { padding: 0; background: none; border: 0; color: var(--blue); font-weight: 700; text-decoration: underline; font: inherit; cursor: pointer; }
@@ -737,6 +740,10 @@ code { background: #eef4fb; padding: 1px 5px; border-radius: 6px; font-size: 0.9
 .look-sun .w1, .look-sand .w1 { fill: #ffe68a; opacity: 0.9; }
 .look-sun .w2, .look-sand .w2 { fill: #ffc414; }
 .look-sun .w3, .look-sand .w3 { fill: #f29d00; }
+
+.card-img-head b, .card-img-head small { display: block; }
+.card-img-head b { font-size: 16.5px; color: var(--navy); }
+.card-img-head small { margin-top: 2px; font-size: 13px; color: var(--muted); }
 
 /* ---------- Barra de navegación web y pie de página ---------- */
 .site-nav-brand, .site-nav-tools, .desktop-only { display: none !important; }

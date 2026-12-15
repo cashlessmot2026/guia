@@ -20,6 +20,17 @@ const ART = {
 };
 const LOOK_BY_TONE = { yellow: 'sun', blue: 'sky', white: 'cream' };
 
+// Foto de la tarjeta en la portada: la que subió el admin (Dashboard → Contenido →
+// Tarjetas, guardada en app_settings como card_image_<id>), si no la del cartel,
+// y si no la imagen de la sección.
+export const cardImageKey = (id) => `card_image_${id}`;
+export const cartelImage = (id) => ART[id]?.img || '';
+export function cardImage(section, settings = {}) {
+  const custom = settings[cardImageKey(section.id)];
+  if (typeof custom === 'string' && custom) return custom;
+  return cartelImage(section.id) || (section.image ? sized(section.image, 600) : '');
+}
+
 function Waves() {
   return (
     <svg className="land-waves" viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true">
@@ -31,14 +42,14 @@ function Waves() {
 }
 
 export function LandingCards({ items, sections }) {
-  const { t, tr } = useApp();
+  const { catalog, t, tr } = useApp();
   return (
     <div className="land-cards">
       {items.map((s) => {
         const art = ART[s.id];
         const look = art?.look || LOOK_BY_TONE[s.tone] || 'sky';
         const line = art ? t(art.line) : tr(s, 'subtitle');
-        const img = art?.img || (s.image ? sized(s.image, 600) : '');
+        const img = cardImage(s, catalog.settings);
         return (
           <button key={s.id} className={`land-card look-${look}`} onClick={() => openSection(s, sections)}>
             {img && <img className="land-card-img" src={img} alt="" loading="lazy" decoding="async" />}

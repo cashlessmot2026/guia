@@ -6,6 +6,8 @@ import { LANGS } from '../lib/i18n.js';
 import { deleteRow, reorderRows, saveBanner, saveRestCategory, saveRestPoint, saveSection, setSetting, uploadImage } from '../lib/api.js';
 import { LocationPicker } from '../components/PointsMap.jsx';
 import { Sheet } from '../components/ui.jsx';
+import { cardImage, cardImageKey, cartelImage } from '../components/LandingCards.jsx';
+import { childrenOf } from '../lib/sections.js';
 
 const byOrder = (a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0);
 const slugify = (text) => String(text || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
@@ -39,7 +41,7 @@ function useSaver() {
 }
 
 // ---------- Campos reutilizables ----------
-export function ImageInput({ value, onChange, folder = 'contenido' }) {
+export function ImageInput({ value, onChange, folder = 'contenido', preview = '' }) {
   const { notify } = useApp();
   const [uploading, setUploading] = useState(false);
   const upload = async (event) => {
@@ -53,7 +55,7 @@ export function ImageInput({ value, onChange, folder = 'contenido' }) {
   };
   return (
     <div className="image-field">
-      {value ? <img src={sized(value, 300)} alt="" /> : <div className="img-placeholder">Sin imagen</div>}
+      {value || preview ? <img src={sized(value || preview, 300)} alt="" /> : <div className="img-placeholder">Sin imagen</div>}
       <div>
         <label className="btn btn-light btn-sm"><Upload size={16} /> {uploading ? 'Subiendo…' : 'Subir foto'}<input type="file" accept="image/*" hidden onChange={upload} /></label>
         <input value={value || ''} onChange={(event) => onChange(event.target.value)} placeholder="o pega una URL" />
@@ -130,8 +132,8 @@ export function ContentAdmin() {
   const [tab, setTab] = useState('menu');
   return (
     <>
-      <div className="seg">
-        {[['menu', 'Menú'], ['banners', 'Banners'], ['portada', 'Portada']].map(([id, label]) => (
+      <div className="seg four">
+        {[['menu', 'Menú'], ['tarjetas', 'Tarjetas'], ['banners', 'Banners'], ['portada', 'Portada']].map(([id, label]) => (
           <button key={id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>{label}</button>
         ))}
       </div>
@@ -139,6 +141,7 @@ export function ContentAdmin() {
         <NeedsSql />
         {tab === 'menu' && <SectionsAdmin />}
         {tab === 'banners' && <BannersAdmin />}
+        {tab === 'tarjetas' && <CardsAdmin />}
         {tab === 'portada' && <CoverAdmin />}
       </div>
     </>
@@ -307,6 +310,40 @@ function BannerForm({ banner, sections, count, onClose }) {
   );
 }
 
+// Fotos de las tarjetas de la portada (las del cartel "Living San Andrés").
+export function CardsAdmin() {
+  const { catalog } = useApp();
+  const cards = childrenOf(catalog.sections || [], null);
+  return (
+    <>
+      <p className="hint">Cambia la foto de cada tarjeta del inicio. Funciona mejor una foto casi cuadrada: se ve la parte de arriba y la de abajo queda tapada por el título. El título y la frase se editan en la pestaña Menú.</p>
+      {cards.map((s) => <CardImageEditor key={s.id} section={s} />)}
+    </>
+  );
+}
+
+function CardImageEditor({ section }) {
+  const { catalog } = useApp();
+  const key = cardImageKey(section.id);
+  const saved = typeof catalog.settings[key] === 'string' ? catalog.settings[key] : '';
+  const [image, setImage] = useState(saved);
+  const [busy, run] = useSaver();
+  useEffect(() => { setImage(saved); }, [saved]);
+  const current = image || cardImage(section, {});
+  const original = cartelImage(section.id) ? 'la foto del cartel' : 'la imagen de la sección';
+  return (
+    <div className="adm-card form card-img-editor">
+      <div className="card-img-head">
+        <b>{section.title}</b>
+        <small>{image ? (image === saved ? 'Foto personalizada' : 'Foto nueva sin guardar') : `Usando ${original}`}</small>
+      </div>
+      <ImageInput value={image} onChange={setImage} folder="tarjetas" preview={current} />
+      <button className="btn btn-primary full" disabled={busy || image === saved} onClick={() => run(() => setSetting(key, image || ''), 'Foto de la tarjeta actualizada')}>Guardar foto</button>
+      {saved && <button className="btn btn-ghost full" disabled={busy} onClick={() => { setImage(''); run(() => setSetting(key, ''), `Se usará ${original}`); }}>Volver a {original}</button>}
+    </div>
+  );
+}
+
 function CoverAdmin() {
   const { catalog } = useApp();
   const [image, setImage] = useState(catalog.settings.hero_image || '');
@@ -315,8 +352,8 @@ function CoverAdmin() {
     <div className="adm-card form">
       <b>Foto de portada de Inicio</b>
       <ImageInput value={image} onChange={setImage} folder="portada" />
-      <button className="btn btn-primary full" disabled={busy} onClick={() => run(() => setSetting('hero_image', image || null), 'Portada actualizada')}>Guardar portada</button>
-      {image && <button className="btn btn-ghost full" disabled={busy} onClick={() => { setImage(''); run(() => setSetting('hero_image', null), 'Se usará la foto original'); }}>Usar la foto original</button>}
+      <button className="btn btn-primary full" disabled={busy} onClick={() => run(() => setSetting('hero_image', image || ''), 'Portada actualizada')}>Guardar portada</button>
+      {image && <button className="btn btn-ghost full" disabled={busy} onClick={() => { setImage(''); run(() => setSetting('hero_image', ''), 'Se usará la foto original'); }}>Usar la foto original</button>}
     </div>
   );
 }

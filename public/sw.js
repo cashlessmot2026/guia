@@ -2,7 +2,7 @@
 // - HTML: red primero (para recibir actualizaciones) con respaldo en caché.
 // - JS/CSS con hash: caché primero.
 // - Fotos y mapa satelital: caché primero (permite usar la app sin conexión).
-const VERSION = 'v3.5.0';
+const VERSION = 'v3.6.0';
 const SHELL = `sax-shell-${VERSION}`;
 const RUNTIME = 'sax-runtime';
 const IMAGES = 'sax-images';

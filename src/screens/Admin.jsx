@@ -7,7 +7,7 @@ import { supabase } from '../lib/supabase.js';
 import { deleteBusiness, fetchReservations, fetchStats, reorderBusinesses, saveBusiness, setSetting, updateReservationStatus, uploadImage } from '../lib/api.js';
 import { LEVELS } from '../data/seed.js';
 import { LevelChip, Sheet, Toggle } from '../components/ui.jsx';
-import { ContentAdmin, RestAdmin } from './AdminContent.jsx';
+import { CardsAdmin, ContentAdmin, RestAdmin } from './AdminContent.jsx';
 import KriolAdmin, { KriolQuickBank } from './AdminKriol.jsx';
 
 export default function Admin() {
@@ -100,8 +100,8 @@ function AdminPanel() {
       </header>
 
       {section === 'dashboard' && <>
-        <div className="seg four">
-          {[['negocios', 'Negocios'], ['prioridades', 'Prioridades'], ['estadisticas', 'Estadísticas'], ['diccionario', 'Diccionario']].map(([id, label]) => (
+        <div className="seg five">
+          {[['negocios', 'Negocios'], ['prioridades', 'Prioridades'], ['estadisticas', 'Estadísticas'], ['diccionario', 'Diccionario'], ['tarjetas', 'Tarjetas']].map(([id, label]) => (
             <button key={id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>{label}</button>
           ))}
         </div>
@@ -109,6 +109,7 @@ function AdminPanel() {
         {tab === 'prioridades' && <LevelsBoard businesses={businesses} />}
         {tab === 'estadisticas' && <Stats businesses={businesses} />}
         {tab === 'diccionario' && <KriolQuickBank onOpenFull={() => setSection('kriol')} />}
+        {tab === 'tarjetas' && <div className="adm-body"><CardsAdmin /></div>}
       </>}
       {section === 'negocios' && <BusinessManager businesses={businesses} onEdit={setEditing} />}
       {section === 'contenido' && <ContentAdmin />}
