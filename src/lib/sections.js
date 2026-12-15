@@ -6,6 +6,11 @@ export function childrenOf(sections, parentId) {
   return sections.filter((s) => s.active !== false && (s.parentId || null) === (parentId || null) && s.kind !== 'page').sort(byOrder);
 }
 
+// Tarjeta que solo tiene texto: sin enlace y sin sub-tarjetas propias.
+export function isTextOnly(section, sections) {
+  return !!section.body && !section.link && childrenOf(sections, section.id).length === 0;
+}
+
 // Abre un enlace del admin: interno (ej. "descanso?cat=bares", "seccion/kriol") o externo (https://…).
 export function openLink(link) {
   if (!link) return;

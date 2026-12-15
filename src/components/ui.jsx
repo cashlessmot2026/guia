@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { ArrowLeft, ChevronRight, Heart, House, Map, Route, Star, X } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Globe, Heart, House, Map, Menu, Route, Star, X } from 'lucide-react';
+import logoUrl from '../assets/logo.webp';
 import { back, go } from '../lib/router.js';
 import { sized } from '../lib/geo.js';
 import { useApp } from '../context.js';
@@ -22,17 +23,51 @@ const NAV = [
   { id: 'viaje', label: 'Mi Viaje', Icon: Heart, path: 'viaje' },
 ];
 
-export function BottomNav({ active }) {
-  const { t } = useApp();
+// En el celular es la barra inferior; en pantallas anchas (PC/tablet) se vuelve
+// la barra de navegación superior de la página, con logo, menú e idioma.
+export function BottomNav({ active, desktopOnly = false }) {
+  const { t, openDrawer, openLanguage } = useApp();
   return (
-    <nav className="bottom-nav" aria-label="Navegación principal">
+    <nav className={`bottom-nav site-nav ${desktopOnly ? 'desktop-only' : ''}`} aria-label="Navegación principal">
+      <button className="site-nav-brand" onClick={() => go('')} aria-label="Livingsai">
+        <img src={logoUrl} alt="" width="602" height="720" decoding="async" />
+        <span>Livingsai</span>
+      </button>
       {NAV.map(({ id, label, Icon, path }) => (
-        <button key={id} className={active === id ? 'active' : ''} onClick={() => go(path)} aria-current={active === id ? 'page' : undefined}>
+        <button key={id} className={`site-nav-link ${active === id ? 'active' : ''}`} onClick={() => go(path)} aria-current={active === id ? 'page' : undefined}>
           <Icon size={23} strokeWidth={active === id ? 2.6 : 2} fill={active === id && id === 'viaje' ? 'currentColor' : 'none'} />
           <span>{t(label)}</span>
         </button>
       ))}
+      <div className="site-nav-tools">
+        <button className="icon-btn" onClick={openLanguage} aria-label={t('Idioma')}><Globe size={21} /></button>
+        <button className="icon-btn" onClick={openDrawer} aria-label={t('Abrir menú')}><Menu size={23} /></button>
+      </div>
     </nav>
+  );
+}
+
+const FOOTER_LINKS = [
+  ['Explorar lugares', 'explorar'], ['Itinerarios', 'itinerarios'], ['Negocios aliados', 'negocios'],
+  ['¿Necesitas un descanso?', 'descanso'], ['Traductor Kriol', 'kriol'], ['Mi Ruta', 'mapa'],
+];
+
+export function SiteFooter({ desktopOnly = false }) {
+  const { t } = useApp();
+  return (
+    <footer className={`site-footer ${desktopOnly ? 'desktop-only' : ''}`}>
+      <div className="site-footer-brand">
+        <img src={logoUrl} alt="Livingsai · San Andrés" width="602" height="720" loading="lazy" decoding="async" />
+        <div>
+          <b>Living San Andrés</b>
+          <span>{t('Más que un souvenir, una experiencia')}</span>
+        </div>
+      </div>
+      <nav className="site-footer-links" aria-label="Enlaces">
+        {FOOTER_LINKS.map(([label, path]) => <button key={path} onClick={() => go(path)}>{t(label)}</button>)}
+      </nav>
+      <small>© {new Date().getFullYear()} Livingsai · San Andrés Isla, Colombia</small>
+    </footer>
   );
 }
 

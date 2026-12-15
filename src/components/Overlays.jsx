@@ -60,7 +60,7 @@ export function Drawer({ open, onClose, onLanguage }) {
           <button onClick={() => { onClose(); onLanguage(); }}><Globe size={20} />{t('Idioma')}: {current?.flag} {current?.label}</button>
           {canInstall && <button onClick={() => { onClose(); install(); }}><Download size={20} />{t('Instalar aplicación')}</button>}
           <button onClick={link('admin')}><Crown size={20} />{isAdmin ? t('Panel Admin') : t('Acceso administrador')}</button>
-          <small>Livingsai · v3.0</small>
+          <small>Livingsai · v3.4</small>
         </div>
       </aside>
     </div>

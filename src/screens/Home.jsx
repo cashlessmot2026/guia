@@ -3,7 +3,8 @@ import { ArrowRight, Bell, Clock, Coffee, Download, Globe, MapPin, Menu, Message
 import { useApp } from '../context.js';
 import { go } from '../lib/router.js';
 import { sized } from '../lib/geo.js';
-import { activeBanners, childrenOf, openLink, openSection } from '../lib/sections.js';
+import { activeBanners, childrenOf, openLink } from '../lib/sections.js';
+import { SectionTiles } from './Section.jsx';
 import { Logo } from '../components/Brand.jsx';
 import { Rating, SectionTitle } from '../components/ui.jsx';
 import { IMG } from '../data/seed.js';
@@ -11,7 +12,7 @@ import { useLocalState } from '../lib/store.js';
 import { isIOS } from '../lib/install.js';
 
 export default function Home() {
-  const { catalog, publicBusinesses, profile, openDrawer, openNotifications, openLanguage, hasNotifications, openChat, install, canInstall, canPrompt, t, tr } = useApp();
+  const { catalog, publicBusinesses, profile, openDrawer, openNotifications, openLanguage, hasNotifications, openChat, install, canInstall, canPrompt, t } = useApp();
   const [installHidden, setInstallHidden] = useLocalState('sax-install-hidden', false);
   const showInstall = canInstall && !installHidden && (canPrompt || isIOS);
   const [query, setQuery] = useState('');
@@ -52,14 +53,7 @@ export default function Home() {
         <h2>Living San Andrés</h2>
         <p>{t('Más que un souvenir, una experiencia')}</p>
       </div>
-      <div className="cat-grid">
-        {tiles.map((s) => (
-          <button key={s.id} className={`cat-tile tone-${s.tone || 'blue'}`} onClick={() => openSection(s, catalog.sections)}>
-            <span className="cat-emoji">{s.emoji}</span>
-            <b>{tr(s, 'title')}</b>
-          </button>
-        ))}
-      </div>
+      <SectionTiles items={tiles} sections={catalog.sections || []} />
 
       {showInstall && (
         <div className="install-banner">

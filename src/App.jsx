@@ -8,7 +8,7 @@ import { supabase } from './lib/supabase.js';
 import { buildAgentReply, WELCOME } from './lib/agent.js';
 import { detectLang, makeT, makeTr, localeOf } from './lib/i18n.js';
 import { useInstall } from './lib/install.js';
-import { BottomNav } from './components/ui.jsx';
+import { BottomNav, SiteFooter } from './components/ui.jsx';
 import { ChatAgent, Drawer, InstallHelp, LanguageSheet, Notifications } from './components/Overlays.jsx';
 import Splash from './screens/Splash.jsx';
 import Home from './screens/Home.jsx';
@@ -28,6 +28,7 @@ const RestMap = lazy(loadRest);
 const Kriol = lazy(loadKriol);
 
 const NAV_SCREENS = { inicio: 'inicio', itinerarios: 'itinerarios', viaje: 'viaje', explorar: 'inicio', negocios: 'inicio', favoritos: 'viaje', reservas: 'viaje', seccion: 'inicio', descanso: 'inicio', kriol: 'inicio' };
+const WEB_NAV_SCREENS = { mapa: 'mapa', itinerario: 'itinerarios', crear: 'itinerarios', lugar: 'inicio', negocio: 'inicio' };
 const EMPTY_TRIP = { stops: [] };
 
 function showSplashInitially() {
@@ -226,6 +227,9 @@ export default function App() {
     default: screen = <Home />;
   }
   const navTab = NAV_SCREENS[route.name];
+  // En PC la barra de navegación y el pie de página se ven en casi todas las pantallas.
+  const webNavTab = navTab || WEB_NAV_SCREENS[route.name];
+  const withChrome = route.name !== 'admin';
 
   return (
     <AppContext.Provider value={ctx}>
@@ -234,7 +238,8 @@ export default function App() {
           {splash ? <Splash onStart={startApp} /> : <>
             {!online && <div className="offline-bar"><WifiOff size={15} /> {t('Sin conexión · mostrando datos guardados')}</div>}
             <main key={route.name + (route.param || '')} className="screen-anim"><Suspense fallback={<div className="screen-loading"><span /></div>}>{screen}</Suspense></main>
-            {navTab && <BottomNav active={navTab} />}
+            {withChrome && route.name !== 'mapa' && <SiteFooter desktopOnly={!navTab} />}
+            {withChrome && <BottomNav active={webNavTab} desktopOnly={!navTab} />}
           </>}
           <ChatAgent open={chatOpen} history={chatHistory} onSend={sendChat} onClose={() => setChatOpen(false)} />
           <Drawer open={drawerOpen} onClose={() => setDrawerOpen(false)} onLanguage={() => setLangOpen(true)} />
