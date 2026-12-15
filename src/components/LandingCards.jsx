@@ -15,7 +15,7 @@ const ART = {
   welcome: { img: welcomeArt, line: 'Descubre la magia del Caribe', look: 'cream' },
   explore: { img: exploreArt, line: 'Aventuras bajo el mar', look: 'sky' },
   culture: { img: cultureArt, line: 'Vive nuestras raíces', look: 'sun' },
-  kriol: { img: kriolArt, line: 'Aprende nuestro dialecto', look: 'sky' },
+  kriol: { img: kriolArt, line: 'Aprende nuestra lengua', look: 'sky' },
   tips: { img: tipsArt, line: 'Tips para tu viaje', look: 'sand' },
 };
 const LOOK_BY_TONE = { yellow: 'sun', blue: 'sky', white: 'cream' };
