@@ -3,10 +3,11 @@ import { Check, ChevronRight, Clock, MapPin, Plus, SlidersHorizontal, Sparkles }
 import { useApp } from '../context.js';
 import { go } from '../lib/router.js';
 import { sized } from '../lib/geo.js';
+import { MyPlans, PlannerBanner } from '../components/MyPlans.jsx';
 import { EmptyState, PageHeader, Rating } from '../components/ui.jsx';
 
 export function Itineraries() {
-  const { catalog, t } = useApp();
+  const { catalog, plans, t } = useApp();
   const [showFilters, setShowFilters] = useState(false);
   const [filter, setFilter] = useState('todos');
   const badges = useMemo(() => ['todos', ...new Set(catalog.itineraries.map((it) => it.badge))], [catalog.itineraries]);
@@ -15,12 +16,13 @@ export function Itineraries() {
   return (
     <div className="screen with-fab">
       <PageHeader title={t('Itinerarios')} right={<button className={`icon-btn ${showFilters ? 'is-on' : ''}`} onClick={() => setShowFilters(!showFilters)} aria-label={t('Filtrar')}><SlidersHorizontal size={23} /></button>} />
+      {plans.length ? <MyPlans /> : <PlannerBanner />}
       <p className="screen-lead">{t('Planes creados para ti')}</p>
       {showFilters && <div className="pills">{badges.map((b) => <button key={b} className={filter === b ? 'selected' : ''} onClick={() => setFilter(b)}>{b === 'todos' ? t('Todos') : b}</button>)}</div>}
       <div className="itin-list">
         {list.map((it) => <ItineraryCard key={it.id} item={it} />)}
       </div>
-      <button className="fab-pill" onClick={() => go('crear')}><Sparkles size={20} fill="#ffe27a" stroke="#ffe27a" /> {t('Crear mi itinerario')}</button>
+      <button className="fab-pill" onClick={() => go('plan')}><Sparkles size={20} fill="#ffe27a" stroke="#ffe27a" /> {t('Crear mi itinerario')}</button>
     </div>
   );
 }

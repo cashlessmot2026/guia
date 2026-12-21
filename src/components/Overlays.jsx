@@ -47,7 +47,7 @@ export function Drawer({ open, onClose, onLanguage }) {
   if (!open) return null;
   const link = (path) => () => { onClose(); go(path); };
   const items = [
-    ['Inicio', House, ''], ['¿Necesitas un descanso?', Coffee, 'descanso'], ['Traductor Kriol', Languages, 'kriol'], ['Explorar lugares', Compass, 'explorar'], ['Itinerarios', Route, 'itinerarios'],
+    ['Inicio', House, ''], ['Planea tu viaje por días', CalendarDays, 'plan'], ['¿Necesitas un descanso?', Coffee, 'descanso'], ['Traductor Kriol', Languages, 'kriol'], ['Explorar lugares', Compass, 'explorar'], ['Itinerarios', Route, 'itinerarios'],
     ['Mi Ruta', MapIcon, 'mapa'], ['Negocios aliados', Store, 'negocios'], ['Mis favoritos', Heart, 'favoritos'], ['Mis reservas', CalendarDays, 'reservas'],
   ];
   const current = LANGS.find((l) => l.code === lang);
@@ -60,7 +60,7 @@ export function Drawer({ open, onClose, onLanguage }) {
           <button onClick={() => { onClose(); onLanguage(); }}><Globe size={20} />{t('Idioma')}: {current?.flag} {current?.label}</button>
           {canInstall && <button onClick={() => { onClose(); install(); }}><Download size={20} />{t('Instalar aplicación')}</button>}
           <button onClick={link('admin')}><Crown size={20} />{isAdmin ? t('Panel Admin') : t('Acceso administrador')}</button>
-          <small>Livingsai · v3.4</small>
+          <small>Livingsai · v3.8</small>
         </div>
       </aside>
     </div>

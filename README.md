@@ -55,3 +55,14 @@ Idiomas: español (por defecto), inglés, portugués, francés, coreano, mandar�
 - Pronunciación: si la entrada tiene un audio grabado por un hablante raizal (Panel Admin → Kriol → Grabar), se reproduce ese audio; si no, una voz sintética aproximada.
 - Sin conexión: el diccionario queda guardado con el catálogo, y los audios se descargan a la caché `sax-audio`.
 - El contenido inicial (`src/data/kriol.js`) está marcado como "pendiente de revisión". Debe revisarlo un hablante raizal antes de promocionarlo.
+
+### Itinerario por días (`#/plan`)
+- El cliente elige días (1 a 15), personas, ritmo, presupuesto y gustos; la app reparte los puntos del mapa "¿Necesitas un descanso?" en cada día con horario y gasto aproximados. Después puede mover, quitar o agregar cualquiera de los lugares.
+- El cálculo está en `src/lib/planner.js` (sin red, funciona sin conexión) y se prueba con `npm test`.
+- Precios: Panel Admin → Mapa → **Precios**. Se guardan en `app_settings` (`point_prices` y `plan_extras`). Mientras el admin no escriba un precio se usa el rango de la nota del punto; si no hay ninguno se muestra "Precio por confirmar".
+
+### Analítica y clientes
+Ejecuta una sola vez `supabase/analitica.sql` en el SQL Editor (después de `schema.sql` y `livingsai.sql`). Crea `analytics_events`, `clients` y `client_plans`.
+- Panel Admin → Dashboard → **Analítica**: vistas, visitantes, itinerarios creados, pestañas más visitadas, países, dispositivos e idiomas.
+- Panel Admin → Dashboard → **Clientes**: ver, editar y borrar los datos de quienes los dejaron en su itinerario.
+- Privacidad: las visitas usan un número al azar por navegador, sin IP ni GPS. Los datos personales solo se guardan si el cliente acepta, y puede borrarlos desde su itinerario. Las visitas con sesión de administrador no se cuentan.

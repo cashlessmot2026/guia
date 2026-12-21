@@ -352,3 +352,51 @@ export async function updateReservationStatus(id, status) {
   const { error } = await supabase.from('reservations').update({ status }).eq('id', id);
   if (error) throw error;
 }
+
+// ---------- Itinerarios por días, clientes y analítica (supabase/analitica.sql) ----------
+export async function saveClientPlan(plan, visitorId) {
+  const { error } = await supabase.rpc('save_client_plan', {
+    p: {
+      id: plan.id, visitor_id: visitorId, title: plan.title, start_date: plan.startDate || '', days: plan.days.length, people: plan.people,
+      cost_min: Math.round(plan.costMin || 0), cost_max: Math.round(plan.costMax || 0), stops: plan.days,
+    },
+  });
+  if (error) throw error;
+}
+
+export async function saveClientContact(data) {
+  const { error } = await supabase.rpc('save_client', { p: data });
+  if (error) throw error;
+}
+
+export async function forgetClient(id) {
+  const { error } = await supabase.rpc('forget_client', { p_id: id });
+  if (error) throw error;
+}
+
+export async function fetchAnalytics(days) {
+  const { data, error } = await supabase.rpc('admin_analytics', { p_days: days });
+  if (error) throw error;
+  return data;
+}
+
+export async function fetchClients() {
+  const [clients, plans] = await Promise.all([
+    supabase.from('clients').select('*').order('created_at', { ascending: false }).limit(1000),
+    supabase.from('client_plans').select('*').order('created_at', { ascending: false }).limit(1000),
+  ]);
+  if (clients.error || plans.error) throw clients.error || plans.error;
+  return { clients: clients.data, plans: plans.data };
+}
+
+export async function updateClient(c) {
+  const text = (value) => String(value ?? '').trim() || null;
+  if (!text(c.name)) throw new Error('El nombre es obligatorio');
+  return updateOwn('clients', c.id, {
+    name: text(c.name), email: text(c.email), phone: text(c.phone), country: text(c.country),
+    arrival_date: c.arrival_date || null, people: Number(c.people) || null, admin_notes: text(c.admin_notes),
+  });
+}
+
+// La base de datos todavía no tiene las tablas o funciones nuevas.
+export const isMissingSql = (error) => ['PGRST202', 'PGRST205', '42P01', '42883'].includes(error?.code);

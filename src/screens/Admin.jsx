@@ -9,6 +9,8 @@ import { LEVELS } from '../data/seed.js';
 import { LevelChip, Sheet, Toggle } from '../components/ui.jsx';
 import { ContentAdmin, RestAdmin } from './AdminContent.jsx';
 import { ImagesAdmin, TextsAdmin } from './AdminMedia.jsx';
+import Analytics from './AdminAnalytics.jsx';
+import ClientsAdmin from './AdminClients.jsx';
 import KriolAdmin, { KriolQuickBank } from './AdminKriol.jsx';
 
 export default function Admin() {
@@ -73,7 +75,7 @@ function NotAdmin({ email, dbStatus }) {
 function AdminPanel() {
   const { catalog, reload, notify } = useApp();
   const [section, setSection] = useState('dashboard');
-  const [tab, setTab] = useState('negocios');
+  const [tab, setTab] = useState('analitica');
   const [editing, setEditing] = useState(null);
   const businesses = catalog.businesses;
 
@@ -102,10 +104,12 @@ function AdminPanel() {
 
       {section === 'dashboard' && <>
         <div className="seg scroll">
-          {[['negocios', 'Negocios'], ['prioridades', 'Prioridades'], ['estadisticas', 'Estadísticas'], ['diccionario', 'Diccionario'], ['imagenes', 'Imágenes'], ['textos', 'Textos']].map(([id, label]) => (
+          {[['analitica', 'Analítica'], ['clientes', 'Clientes'], ['negocios', 'Negocios'], ['prioridades', 'Prioridades'], ['estadisticas', 'Estadísticas de negocios'], ['diccionario', 'Diccionario'], ['imagenes', 'Imágenes'], ['textos', 'Textos']].map(([id, label]) => (
             <button key={id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>{label}</button>
           ))}
         </div>
+        {tab === 'analitica' && <Analytics />}
+        {tab === 'clientes' && <ClientsAdmin />}
         {tab === 'negocios' && <PriorityBoard businesses={businesses} onEdit={setEditing} />}
         {tab === 'prioridades' && <LevelsBoard businesses={businesses} />}
         {tab === 'estadisticas' && <Stats businesses={businesses} />}

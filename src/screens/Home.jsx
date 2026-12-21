@@ -4,6 +4,7 @@ import { useApp } from '../context.js';
 import { go } from '../lib/router.js';
 import { sized } from '../lib/geo.js';
 import { activeBanners, childrenOf, openLink } from '../lib/sections.js';
+import { PlannerBanner } from '../components/MyPlans.jsx';
 import { LandingCards } from '../components/LandingCards.jsx';
 import { Logo } from '../components/Brand.jsx';
 import { Rating, SectionTitle } from '../components/ui.jsx';
@@ -74,6 +75,8 @@ export default function Home() {
         </span>
         <span className="rest-banner-go"><MapPin size={16} strokeWidth={2.6} /> {t('Ver el mapa')}</span>
       </button>
+
+      <PlannerBanner />
 
       {banners.length > 0 && <BannerCarousel items={banners} />}
 

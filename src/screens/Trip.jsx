@@ -4,10 +4,11 @@ import { useApp } from '../context.js';
 import { go } from '../lib/router.js';
 import { sized } from '../lib/geo.js';
 import { downloadOffline } from '../lib/offline.js';
+import { MyPlans, PlannerBanner } from '../components/MyPlans.jsx';
 import { PageHeader } from '../components/ui.jsx';
 
 export default function Trip() {
-  const { profile, setProfile, trip, placesById, catalog, openChat, notify, install, canInstall, offlineReady, setOfflineReady, t } = useApp();
+  const { profile, setProfile, plans, trip, placesById, catalog, openChat, notify, install, canInstall, offlineReady, setOfflineReady, t } = useApp();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(profile.name || '');
   const [progress, setProgress] = useState(null);
@@ -70,6 +71,8 @@ export default function Trip() {
         </div>
         <img src={sized(trip.image || stops[0]?.image || catalog.itineraries[0]?.image, 400)} alt="" />
       </div>
+
+      {plans.length ? <MyPlans /> : <PlannerBanner />}
 
       <div className="tile-grid">
         <button className="tile" onClick={() => go('favoritos')}><span className="tile-icon red"><Heart size={26} fill="#ff3b5c" stroke="#ff3b5c" /></span>{t('Mis Favoritos')}</button>

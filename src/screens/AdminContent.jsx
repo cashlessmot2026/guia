@@ -7,6 +7,7 @@ import { deleteRow, reorderRows, saveBanner, saveRestCategory, saveRestPoint, sa
 import { LocationPicker } from '../components/PointsMap.jsx';
 import { Sheet } from '../components/ui.jsx';
 import { MEDIA_KEYS, restIcon } from '../lib/siteMedia.js';
+import PricesAdmin from './AdminPrices.jsx';
 import { ImageSlot, ImagesAdmin, ItinerariesAdmin, PlacesAdmin, TextsAdmin } from './AdminMedia.jsx';
 
 const byOrder = (a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0);
@@ -325,14 +326,16 @@ export function RestAdmin() {
   const [tab, setTab] = useState('puntos');
   return (
     <>
-      <div className="seg two">
-        {[['puntos', 'Puntos del mapa'], ['categorias', 'Categorías']].map(([id, label]) => (
+      <div className="seg">
+        {[['puntos', 'Puntos del mapa'], ['precios', 'Precios'], ['categorias', 'Categorías']].map(([id, label]) => (
           <button key={id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>{label}</button>
         ))}
       </div>
       <div className="adm-body">
         <NeedsSql />
-        {tab === 'puntos' ? <PointsAdmin /> : <CategoriesAdmin />}
+        {tab === 'puntos' && <PointsAdmin />}
+        {tab === 'precios' && <PricesAdmin />}
+        {tab === 'categorias' && <CategoriesAdmin />}
       </div>
     </>
   );

@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp, ExternalLink, Info, LocateFixed, Navigation, Phone, Search, X } from 'lucide-react';
 import { useApp } from '../context.js';
 import { distanceKm, formatKm, telUrl } from '../lib/geo.js';
+import { PlannerBanner } from '../components/MyPlans.jsx';
 import PointsMap from '../components/PointsMap.jsx';
 import { EmptyState, PageHeader } from '../components/ui.jsx';
 import { RichText } from './Section.jsx';
@@ -97,6 +98,8 @@ export default function RestMap({ query }) {
           {infoOpen && <RichText text={info} />}
         </div>
       )}
+
+      <PlannerBanner />
 
       <h3 className="block-title pad-x">{t('{n} lugares', { n: points.length })}</h3>
       <div className="row-list">

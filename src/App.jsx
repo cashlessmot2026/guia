@@ -3,7 +3,8 @@ import { WifiOff } from 'lucide-react';
 import { AppContext } from './context.js';
 import { useRoute, go } from './lib/router.js';
 import { readStore, saveStore, useLocalState } from './lib/store.js';
-import { checkIsAdmin, fallbackCatalog, fetchCatalog, subscribeCatalog } from './lib/api.js';
+import { checkIsAdmin, fallbackCatalog, fetchCatalog, saveClientPlan, subscribeCatalog } from './lib/api.js';
+import { pagePath, track, visitorId } from './lib/analytics.js';
 import { supabase } from './lib/supabase.js';
 import { buildAgentReply, WELCOME } from './lib/agent.js';
 import { detectLang, makeT, makeTr, localeOf } from './lib/i18n.js';
@@ -22,13 +23,15 @@ const loadMap = () => import('./screens/RouteMap.jsx');
 const loadAdmin = () => import('./screens/Admin.jsx');
 const loadRest = () => import('./screens/RestMap.jsx');
 const loadKriol = () => import('./screens/Kriol.jsx');
+const loadPlanner = () => import('./screens/Planner.jsx');
 const RouteMap = lazy(loadMap);
 const Admin = lazy(loadAdmin);
 const RestMap = lazy(loadRest);
 const Kriol = lazy(loadKriol);
+const Planner = lazy(loadPlanner);
 
 const NAV_SCREENS = { inicio: 'inicio', itinerarios: 'itinerarios', viaje: 'viaje', explorar: 'inicio', negocios: 'inicio', favoritos: 'viaje', reservas: 'viaje', seccion: 'inicio', descanso: 'inicio', kriol: 'inicio' };
-const WEB_NAV_SCREENS = { mapa: 'mapa', itinerario: 'itinerarios', crear: 'itinerarios', lugar: 'inicio', negocio: 'inicio' };
+const WEB_NAV_SCREENS = { mapa: 'mapa', itinerario: 'itinerarios', crear: 'itinerarios', plan: 'itinerarios', lugar: 'inicio', negocio: 'inicio' };
 const EMPTY_TRIP = { stops: [] };
 
 function showSplashInitially() {
@@ -44,6 +47,7 @@ export default function App() {
   const [trip, setTrip] = useLocalState('sax-trip', EMPTY_TRIP);
   const [favorites, setFavorites] = useLocalState('sax-favorites', []);
   const [reservations, setReservations] = useLocalState('sax-reservations', []);
+  const [plans, setPlans] = useLocalState('sax-plans', []);
   const [profile, setProfile] = useLocalState('sax-profile', { name: '' });
   const [lang, setLang] = useLocalState('sax-lang', detectLang());
   const siteTexts = catalog.settings?.site_texts;
@@ -61,6 +65,7 @@ export default function App() {
   const { canPrompt, installed, promptInstall } = useInstall();
   const [toast, setToast] = useState('');
   const [session, setSession] = useState(null);
+  const [sessionReady, setSessionReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [userPos, setUserPos] = useState(null);
 
@@ -81,7 +86,7 @@ export default function App() {
   useEffect(() => (dbStatus === 'ok' ? subscribeCatalog(reload) : undefined), [dbStatus, reload]);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setSession(data.session));
+    supabase.auth.getSession().then(({ data }) => setSession(data.session)).finally(() => setSessionReady(true));
     const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
     return () => data.subscription.unsubscribe();
   }, []);
@@ -114,6 +119,37 @@ export default function App() {
     setNotifOpen(false);
   }, [route.key]);
 
+  // Analítica: cuenta cada pantalla que abre un visitante. Quien inició sesión
+  // (el administrador) no se cuenta para no inflar las cifras.
+  const visitorOn = sessionReady && !session;
+  const page = pagePath(route);
+  useEffect(() => {
+    if (visitorOn && route.name !== 'admin') track('view', { path: page, lang });
+    // El idioma se guarda con la visita, pero cambiarlo no es una visita nueva.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, visitorOn]);
+  const record = (event) => { if (visitorOn) track(event, { path: page, lang }); };
+
+  // Los itinerarios por días viven en el teléfono; una copia va a Supabase para
+  // el Panel Admin. Si no hay conexión se envía al recuperarla.
+  useEffect(() => {
+    const pending = plans.filter((p) => p.dirty);
+    if (!pending.length || !online || !visitorOn || import.meta.env.DEV) return undefined;
+    const timer = setTimeout(() => pending.forEach(async (p) => {
+      try {
+        await saveClientPlan(p, visitorId());
+        setPlans((list) => list.map((x) => (x.id === p.id && x.updatedAt === p.updatedAt ? { ...x, dirty: false } : x)));
+      } catch (error) { console.warn('[Itinerario] no se pudo enviar la copia:', error?.message || error); }
+    }), 1500);
+    return () => clearTimeout(timer);
+  }, [plans, online, visitorOn, setPlans]);
+  const savePlan = (plan, isNew = false) => {
+    const next = { ...plan, dirty: true, updatedAt: new Date().toISOString() };
+    setPlans((list) => (list.some((p) => p.id === plan.id) ? list.map((p) => (p.id === plan.id ? next : p)) : [next, ...list].slice(0, 20)));
+    if (isNew) record('plan');
+  };
+  const deletePlan = (id) => setPlans((list) => list.filter((p) => p.id !== id));
+
   // Precarga el mapa en segundo plano para que también quede disponible sin conexión.
   useEffect(() => {
     const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 2500));
@@ -131,11 +167,13 @@ export default function App() {
 
   const startItinerary = (it) => {
     setTrip({ itineraryId: it.id, title: it.title, duration: it.duration, image: it.image, rating: it.rating, stops: it.stops.filter((id) => placesById[id]).map((id) => ({ id, done: false })), started: false });
+    record('preset_route');
     notify(t('Itinerario agregado a Mi Ruta'));
     go('mapa');
   };
   const startCustom = (title, ids) => {
     setTrip({ itineraryId: null, title, duration: 'A tu ritmo', image: placesById[ids[0]]?.image, rating: null, stops: ids.map((id) => ({ id, done: false })), started: false });
+    record('custom_route');
     notify(t('Tu ruta personalizada está lista'));
     go('mapa');
   };
@@ -176,10 +214,10 @@ export default function App() {
     setInstallHelp(true);
   };
   useEffect(() => {
-    const done = () => { setInstallHelp(false); notify(t('¡Livingsai quedó instalada en tu teléfono!')); };
+    const done = () => { setInstallHelp(false); track('install', { lang }); notify(t('¡Livingsai quedó instalada en tu teléfono!')); };
     window.addEventListener('sax-installed', done);
     return () => window.removeEventListener('sax-installed', done);
-  }, [notify, t]);
+  }, [notify, t, lang]);
 
   const notifications = useMemo(() => {
     const items = [];
@@ -194,6 +232,7 @@ export default function App() {
 
   const ctx = {
     catalog, placesById, publicBusinesses, dbStatus, online, reload, notify,
+    plans, savePlan, deletePlan,
     trip, setTrip, startItinerary, startCustom, addStop, completeStop,
     favorites, toggleFavorite, isFavorite: (key) => favorites.includes(key),
     reservations, addReservation, profile, setProfile, offlineReady, setOfflineReady, userPos,
@@ -213,6 +252,7 @@ export default function App() {
     case 'itinerarios': screen = <Itineraries />; break;
     case 'itinerario': screen = <ItineraryDetail id={route.param} />; break;
     case 'crear': screen = <CustomBuilder key={route.key} fromId={route.query.get('from')} />; break;
+    case 'plan': screen = <Planner key={route.param || 'nuevo'} id={route.param} />; break;
     case 'mapa': screen = <RouteMap />; break;
     case 'viaje': screen = <Trip />; break;
     case 'negocios': screen = <Businesses />; break;
