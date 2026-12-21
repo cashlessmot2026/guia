@@ -76,6 +76,7 @@ const DICT = {
 
   // Instalar
   'Instalar la app': ['Install the app', 'Instalar o app', "Installer l'app", '앱 설치하기', '安装应用', 'Установить приложение'],
+  'Para dispositivos iPhone: puedes descargar la app y colocarla como acceso directo.': ['For iPhone devices: you can download the app and place it as a shortcut.', 'Para dispositivos iPhone: você pode baixar o app e colocá-lo como atalho.', "Pour les iPhone : vous pouvez télécharger l'app et la placer comme raccourci.", 'iPhone 사용자: 앱을 다운로드하여 바로가기로 추가할 수 있습니다.', 'iPhone 用户：您可以下载应用并将其设为快捷方式。', 'Для iPhone: вы можете скачать приложение и добавить его как ярлык.'],
   'Toca Compartir y elige “Añadir a pantalla de inicio”.': ['Tap Share and choose “Add to Home Screen”.', 'Toque em Compartilhar e escolha “Adicionar à Tela de Início”.', "Touchez Partager puis « Sur l'écran d'accueil ».", '공유를 누르고 “홈 화면에 추가”를 선택하세요.', '点击“分享”，选择“添加到主屏幕”。', 'Нажмите «Поделиться» и выберите «На экран “Домой”».'],
   'Abre el menú ⋮ y elige “Instalar aplicación”.': ['Open the ⋮ menu and choose “Install app”.', 'Abra o menu ⋮ e escolha “Instalar aplicativo”.', "Ouvrez le menu ⋮ et choisissez « Installer l'application ».", '⋮ 메뉴에서 “앱 설치”를 선택하세요.', '打开 ⋮ 菜单，选择“安装应用”。', 'Откройте меню ⋮ и выберите «Установить приложение».'],
   'Usa el icono de instalación en la barra de direcciones.': ['Use the install icon in the address bar.', 'Use o ícone de instalação na barra de endereço.', "Utilisez l'icône d'installation dans la barre d'adresse.", '주소창의 설치 아이콘을 누르세요.', '使用地址栏中的安装图标。', 'Нажмите значок установки в адресной строке.'],

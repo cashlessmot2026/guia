@@ -4,6 +4,7 @@ import { useApp } from '../context.js';
 import { go } from '../lib/router.js';
 import { sized } from '../lib/geo.js';
 import { downloadOffline } from '../lib/offline.js';
+import IphoneNote from '../components/IphoneNote.jsx';
 import { MyPlans, PlannerBanner } from '../components/MyPlans.jsx';
 import { PageHeader } from '../components/ui.jsx';
 
@@ -95,6 +96,7 @@ export default function Trip() {
       </button>
 
       {canInstall && <button className="install-row" onClick={install}><Smartphone size={20} /> {t('Instalar Livingsai en tu teléfono')} <ArrowRight size={16} /></button>}
+      <IphoneNote />
     </div>
   );
 }

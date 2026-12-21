@@ -5,6 +5,7 @@ import { go } from '../lib/router.js';
 import { sized } from '../lib/geo.js';
 import { activeBanners, childrenOf, openLink } from '../lib/sections.js';
 import { PlannerBanner } from '../components/MyPlans.jsx';
+import IphoneNote from '../components/IphoneNote.jsx';
 import { LandingCards } from '../components/LandingCards.jsx';
 import { Logo } from '../components/Brand.jsx';
 import { Rating, SectionTitle } from '../components/ui.jsx';
@@ -66,6 +67,8 @@ export default function Home() {
           <button className="install-banner-close" onClick={() => setInstallHidden(true)} aria-label={t('Cerrar')}><X size={16} /></button>
         </div>
       )}
+
+      <IphoneNote />
 
       <button className="rest-banner" onClick={() => go('descanso')}>
         <span className="rest-banner-icon"><Coffee size={30} strokeWidth={2.4} /></span>

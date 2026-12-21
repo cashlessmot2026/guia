@@ -1127,3 +1127,8 @@ code { background: #eef4fb; padding: 1px 5px; border-radius: 6px; font-size: 0.9
   .an-grid { grid-template-columns: 1fr 1fr; align-items: start; }
   .world-map { height: 420px; }
 }
+
+/* Nota para instalar en iPhone */
+.iphone-note { display: flex; align-items: center; gap: 12px; margin: 16px 18px 0; padding: 13px 15px; border-radius: 18px; background: var(--blue-soft); color: var(--navy); font-size: 14.5px; line-height: 1.4; }
+.iphone-note svg { flex-shrink: 0; color: var(--blue); }
+@media (min-width: 900px) { .iphone-note { max-width: 1080px; width: calc(100% - 56px); margin: 18px auto 0; } }
