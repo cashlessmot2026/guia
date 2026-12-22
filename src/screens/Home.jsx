@@ -14,9 +14,10 @@ import { useLocalState } from '../lib/store.js';
 import { isIOS } from '../lib/install.js';
 import { AlertsCard } from '../components/Alerts.jsx';
 import { OfferStrip } from './Offers.jsx';
+import { ItineraryCard } from './Itineraries.jsx';
 
 export default function Home() {
-  const { catalog, publicBusinesses, profile, openDrawer, openNotifications, openLanguage, hasNotifications, openChat, install, canInstall, canPrompt, t } = useApp();
+  const { catalog, publicBusinesses, profile, openDrawer, openNotifications, openLanguage, hasNotifications, openChat, install, canInstall, canPrompt, t, tr } = useApp();
   const [installHidden, setInstallHidden] = useLocalState('sax-install-hidden', false);
   const showInstall = canInstall && !installHidden && (canPrompt || isIOS);
   const [query, setQuery] = useState('');
@@ -26,6 +27,10 @@ export default function Home() {
   const tiles = childrenOf(catalog.sections || [], null);
   const banners = activeBanners(catalog.banners || []);
   const heroImage = catalog.settings.hero_image || IMG.palmsBeach;
+  // Itinerarios que el admin publicó en la portada (si no marcó ninguno, los 3 primeros).
+  const marked = catalog.itineraries.filter((it) => it.featured);
+  const landingItins = marked.length ? marked : catalog.itineraries.slice(0, 3);
+  const otherItins = catalog.itineraries.filter((it) => !landingItins.includes(it));
 
   const search = (event) => {
     event.preventDefault();
@@ -60,6 +65,16 @@ export default function Home() {
         </div>
         <LandingCards items={tiles} sections={catalog.sections || []} />
       </section>
+
+      {landingItins.length > 0 && (
+        <section className="landing-itins">
+          <SectionTitle icon="🧭" title={t('Elige tu itinerario')} action={t('Ver todos')} onAction={() => go('itinerarios')} />
+          <p className="landing-itins-lead">{t('Planes listos para vivir la isla. Toca el que más te guste.')}</p>
+          <div className="itin-list">
+            {landingItins.map((it) => <ItineraryCard key={it.id} item={it} />)}
+          </div>
+        </section>
+      )}
 
       {showInstall && (
         <div className="install-banner">
@@ -105,13 +120,13 @@ export default function Home() {
         <PromoCarousel items={promos} />
       </>}
 
-      <SectionTitle icon="🧭" title={t('Itinerarios para ti')} action={t('Ver todos')} onAction={() => go('itinerarios')} />
+      {otherItins.length > 0 && <SectionTitle icon="🧭" title={t('Itinerarios para ti')} action={t('Ver todos')} onAction={() => go('itinerarios')} />}
       <div className="h-scroll">
-        {catalog.itineraries.map((it) => (
+        {otherItins.map((it) => (
           <button key={it.id} className="mini-itin" onClick={() => go(`itinerario/${it.id}`)}>
             <img src={sized(it.image, 400)} alt="" loading="lazy" />
-            <span className={`badge badge-${it.color}`}>{it.badgeIcon} {it.badge}</span>
-            <b>{it.title}</b>
+            {it.badge && <span className={`badge badge-${it.color || 'blue'}`}>{it.badgeIcon} {tr(it, 'badge')}</span>}
+            <b>{tr(it, 'title')}</b>
             <small><Clock size={13} /> {it.duration} • {t('{n} paradas', { n: it.stops.length })}</small>
           </button>
         ))}

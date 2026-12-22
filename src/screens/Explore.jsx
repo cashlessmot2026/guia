@@ -84,12 +84,12 @@ export function PlaceDetail({ id }) {
           <button className="icon-btn glass" onClick={() => back('explorar')} aria-label={t('Volver')}><ArrowLeft size={22} /></button>
           <button className={`icon-btn glass ${fav ? 'is-fav' : ''}`} onClick={() => toggleFavorite(`p:${place.id}`)} aria-label={t('Favorito')}><Heart size={22} fill={fav ? '#ff3b5c' : 'none'} /></button>
         </div>
-        <span className="badge badge-white hero-badge">{place.emoji} {place.group}</span>
+        {place.group && <span className="badge badge-white hero-badge">{place.emoji} {place.group}</span>}
       </div>
       <div className="detail-body">
         <h1 className="detail-title">{place.name}</h1>
         <p className="detail-sub">{place.tagline}</p>
-        <div className="meta-row"><Rating value={place.rating} /><span><MapPin size={16} /> {place.area}</span><span><Clock size={16} /> {place.duration}</span></div>
+        <div className="meta-row"><Rating value={place.rating} />{place.area && <span><MapPin size={16} /> {place.area}</span>}{place.duration && <span><Clock size={16} /> {place.duration}</span>}</div>
         <div className="action-row three">
           <a className="action" href={directionsUrl(place)} target="_blank" rel="noopener noreferrer"><span className="action-icon blue"><Navigation size={24} /></span>{t('Cómo llegar')}</a>
           <button className="action" onClick={() => addStop(place.id)}><span className="action-icon blue"><Plus size={24} /></span>{t('A mi ruta')}</button>
@@ -97,7 +97,7 @@ export function PlaceDetail({ id }) {
         </div>
         <h3 className="block-title">{t('Descripción')}</h3>
         <p className="detail-text">{place.description}</p>
-        <div className="tip-card"><Lightbulb size={22} /><div><b>{t('Consejo de tu guía')}</b><p>{place.tip}</p></div></div>
+        {place.tip && <div className="tip-card"><Lightbulb size={22} /><div><b>{t('Consejo de tu guía')}</b><p>{place.tip}</p></div></div>}
         {related.length > 0 && <>
           <h3 className="block-title">{t('Aliados recomendados')}</h3>
           <div className="row-list flush">{related.map((b) => (

@@ -8,7 +8,8 @@ import { LocationPicker } from '../components/PointsMap.jsx';
 import { Sheet } from '../components/ui.jsx';
 import { MEDIA_KEYS, restIcon } from '../lib/siteMedia.js';
 import PricesAdmin from './AdminPrices.jsx';
-import { ImageSlot, ImagesAdmin, ItinerariesAdmin, PlacesAdmin, TextsAdmin } from './AdminMedia.jsx';
+import { ImageSlot, ImagesAdmin, PlacesAdmin, TextsAdmin } from './AdminMedia.jsx';
+import ItinerariesManager from './AdminItineraries.jsx';
 
 const byOrder = (a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0);
 const slugify = (text) => String(text || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
@@ -146,7 +147,7 @@ export function ContentAdmin() {
         {tab === 'imagenes' && <ImagesAdmin />}
         {tab === 'textos' && <TextsAdmin />}
         {tab === 'lugares' && <PlacesAdmin />}
-        {tab === 'itinerarios' && <ItinerariesAdmin />}
+        {tab === 'itinerarios' && <ItinerariesManager />}
         {tab === 'banners' && <BannersAdmin />}
       </div>
     </>

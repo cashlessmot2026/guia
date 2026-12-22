@@ -10,6 +10,7 @@ import { LevelChip, Sheet, Toggle } from '../components/ui.jsx';
 import { ContentAdmin, parseCoords, RestAdmin } from './AdminContent.jsx';
 import { LocationPicker } from '../components/PointsMap.jsx';
 import MarketingAdmin from './AdminMarketing.jsx';
+import ItinerariesManager from './AdminItineraries.jsx';
 import { ImagesAdmin, TextsAdmin } from './AdminMedia.jsx';
 import Analytics from './AdminAnalytics.jsx';
 import ClientsAdmin from './AdminClients.jsx';
@@ -107,12 +108,13 @@ function AdminPanel() {
 
       {section === 'dashboard' && <>
         <div className="seg scroll">
-          {[['analitica', 'Analítica'], ['marketing', 'Marketing'], ['clientes', 'Clientes'], ['negocios', 'Negocios'], ['prioridades', 'Prioridades'], ['estadisticas', 'Estadísticas de negocios'], ['diccionario', 'Diccionario'], ['imagenes', 'Imágenes'], ['textos', 'Textos']].map(([id, label]) => (
+          {[['analitica', 'Analítica'], ['itinerarios', 'Itinerarios'], ['marketing', 'Marketing'], ['clientes', 'Clientes'], ['negocios', 'Negocios'], ['prioridades', 'Prioridades'], ['estadisticas', 'Estadísticas de negocios'], ['diccionario', 'Diccionario'], ['imagenes', 'Imágenes'], ['textos', 'Textos']].map(([id, label]) => (
             <button key={id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>{label}</button>
           ))}
         </div>
         {tab === 'analitica' && <Analytics />}
         {tab === 'marketing' && <MarketingAdmin />}
+        {tab === 'itinerarios' && <ItinerariesManager />}
         {tab === 'clientes' && <ClientsAdmin />}
         {tab === 'negocios' && <PriorityBoard businesses={businesses} onEdit={setEditing} />}
         {tab === 'prioridades' && <LevelsBoard businesses={businesses} />}

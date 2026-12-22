@@ -5,6 +5,7 @@ import * as seed from '../data/seed.js';
 import * as content from '../data/content.js';
 import { KRIOL_CATEGORIES, KRIOL_ENTRIES } from '../data/kriol.js';
 import { EMPTY_MARKETING, fetchMarketing } from './marketing.js';
+import { stopIdOf, stopRow } from './stops.js';
 
 const num = (value) => (value == null || value === '' ? null : Number(value));
 
@@ -14,11 +15,15 @@ const mapPlace = (r) => ({
   duration: r.duration, image: r.image_url, tagline: r.tagline, description: r.description, tip: r.tip,
   lat: num(r.lat), lng: num(r.lng), rating: num(r.rating), featured: r.featured, sortOrder: r.sort_order,
 });
-const mapItinerary = (r, stops) => ({
-  id: r.id, title: r.title, subtitle: r.subtitle, badge: r.badge, badgeIcon: r.badge_icon, color: r.color,
-  duration: r.duration, image: r.image_url, rating: num(r.rating), description: r.description, sortOrder: r.sort_order,
-  stops: stops.filter((s) => s.itinerary_id === r.id).sort((a, b) => a.position - b.position).map((s) => s.place_id),
-});
+const mapItinerary = (r, stops) => {
+  const own = stops.filter((s) => s.itinerary_id === r.id && stopIdOf(s)).sort((a, b) => a.position - b.position);
+  return {
+    id: r.id, title: r.title, subtitle: r.subtitle, badge: r.badge, badgeIcon: r.badge_icon, color: r.color,
+    duration: r.duration, image: r.image_url, rating: num(r.rating), description: r.description, sortOrder: r.sort_order,
+    featured: !!r.featured, price: r.price_text || '', active: r.active !== false, i18n: r.i18n || {},
+    stops: own.map(stopIdOf), stopNotes: own.map((s) => s.note || ''),
+  };
+};
 export const mapBusiness = (r) => ({
   id: r.id, name: r.name, categoryId: r.category_id, category: r.category, tagline: r.tagline, description: r.description,
   level: r.level, priority: r.priority, active: r.active, image: r.image_url, gallery: r.gallery || [],
@@ -48,7 +53,8 @@ export async function fetchCatalog() {
   const results = await Promise.all([
     supabase.from('categories').select('*').eq('active', true).order('sort_order'),
     supabase.from('places').select('*').eq('active', true).order('sort_order'),
-    supabase.from('itineraries').select('*').eq('active', true).order('sort_order'),
+    // Sin filtro: el turista solo recibe los publicados (RLS); el admin, también los borradores.
+    supabase.from('itineraries').select('*').order('sort_order'),
     supabase.from('itinerary_stops').select('*').order('position'),
     supabase.from('businesses').select('*').order('priority').order('created_at'),
     supabase.from('app_settings').select('*'),
@@ -60,7 +66,8 @@ export async function fetchCatalog() {
   return {
     categories: cats.map(mapCategory),
     places: places.map(mapPlace),
-    itineraries: its.map((r) => mapItinerary(r, stops)),
+    itineraries: its.filter((r) => r.active !== false).map((r) => mapItinerary(r, stops)),
+    itinerariesAll: its.map((r) => mapItinerary(r, stops)),
     businesses: biz.map(mapBusiness),
     settings: { ...seed.SETTINGS, ...Object.fromEntries(settings.map((s) => [s.key, s.value])) },
     source: 'supabase',
@@ -250,6 +257,8 @@ export function subscribeCatalog(onChange) {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'kriol_entries' }, debounced)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'kriol_categories' }, debounced)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'promo_screens' }, debounced)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'itineraries' }, debounced)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'itinerary_stops' }, debounced)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'promotions' }, debounced)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'geofences' }, debounced)
     .subscribe();
@@ -321,11 +330,25 @@ export async function savePlace(p) {
   });
 }
 
-export async function saveItinerary(it) {
-  return updateOwn('itineraries', it.id, {
-    title: it.title?.trim(), subtitle: it.subtitle || null, badge: it.badge || null, duration: it.duration || null,
-    description: it.description || null, image_url: it.image || null,
+// Itinerario completo (datos + paradas) en un solo paso: supabase/itinerarios.sql.
+export async function saveItineraryFull(it) {
+  const title = String(it.title || '').trim();
+  if (!title) throw new Error('El título es obligatorio');
+  if (!it.stops?.length) throw new Error('Agrega al menos una parada');
+  const { data, error } = await supabase.rpc('save_itinerary', {
+    p: {
+      id: it.id, title, subtitle: it.subtitle || '', badge: it.badge || '', badge_icon: it.badgeIcon || '', color: it.color || 'blue',
+      duration: it.duration || '', description: it.description || '', image_url: it.image || '', price_text: it.price || '',
+      rating: it.rating === '' || it.rating == null ? '' : String(it.rating), featured: !!it.featured, active: it.active !== false,
+      sort_order: String(Number(it.sortOrder) || 100), i18n: it.i18n || {},
+      stops: it.stops.map((id, i) => stopRow(id, it.stopNotes?.[i])),
+    },
   });
+  if (error) {
+    if (isMissingSql(error)) throw new Error('Falta ejecutar supabase/itinerarios.sql en Supabase');
+    throw error;
+  }
+  return data;
 }
 
 export async function setSetting(key, value) {

@@ -57,7 +57,7 @@ test('el mensaje push cifrado tiene el formato aes128gcm', async () => {
 
 test('los textos nuevos del turista tienen traducción', () => {
   const keys = new Set(DICT_KEYS);
-  ['components/Alerts.jsx', 'screens/Offers.jsx', 'components/PromoScreen.jsx'].forEach((file) => {
+  ['components/Alerts.jsx', 'screens/Offers.jsx', 'components/PromoScreen.jsx', 'screens/Itineraries.jsx'].forEach((file) => {
     const code = fs.readFileSync(new URL(`../src/${file}`, import.meta.url), 'utf8');
     for (const [, key] of code.matchAll(/\bt\('([^']+)'/g)) assert.ok(keys.has(key), `${file}: falta "${key}"`);
   });

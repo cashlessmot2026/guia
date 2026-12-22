@@ -23,6 +23,8 @@ import PromoScreen from './components/PromoScreen.jsx';
 import { pickPromoScreen } from './lib/promo.js';
 import { currentPushSubscription, disablePush, enablePush } from './lib/marketing.js';
 import { useGeofences } from './lib/useGeofences.js';
+import { buildStopIndex } from './lib/stops.js';
+import { restIcon } from './lib/siteMedia.js';
 
 const loadMap = () => import('./screens/RouteMap.jsx');
 const loadAdmin = () => import('./screens/Admin.jsx');
@@ -258,7 +260,11 @@ export default function App() {
     notify.timer = window.setTimeout(() => setToast(''), 2800);
   }, []);
 
-  const placesById = useMemo(() => Object.fromEntries(catalog.places.map((p) => [p.id, p])), [catalog.places]);
+  // Lugares, puntos del mapa de descanso y aliados: cualquiera puede ser parada de un itinerario.
+  const placesById = useMemo(() => buildStopIndex({
+    places: catalog.places, restPoints: catalog.restPoints || [], restCategories: catalog.restCategories || [], businesses: catalog.businesses,
+    iconFor: (r) => restIcon(catalog.settings, r.id, r.categoryId),
+  }), [catalog.places, catalog.restPoints, catalog.restCategories, catalog.businesses, catalog.settings]);
   const publicBusinesses = useMemo(() => catalog.businesses.filter((b) => b.active).sort((a, b) => (a.priority ?? 100) - (b.priority ?? 100)), [catalog.businesses]);
 
   const startItinerary = (it) => {

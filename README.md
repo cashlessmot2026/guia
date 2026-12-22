@@ -76,3 +76,9 @@ Ejecuta una sola vez `supabase/marketing.sql` en el SQL Editor (después de `ana
 - **Ubicación de aliados**: Negocios → editar → mapa (puntero, GPS o enlace de Google Maps). Los turistas los ven en Negocios → Mapa y en la ficha de cada negocio.
 
 El envío de push lo hace el Worker de Cloudflare `cloudflare/push-worker` (https://livingsai-push.santiagoroperosagra2025.workers.dev). Comprueba con Supabase que quien envía es administrador; no guarda datos. La llave privada VAPID es un secreto del Worker (`npx wrangler secret put VAPID_PRIVATE_KEY`); la pública está en `src/config.js` y `wrangler.toml`. Para volver a publicarlo: `cd cloudflare/push-worker && npx wrangler deploy`.
+
+### Itinerarios del admin en la portada (Panel Admin → Dashboard → **Itinerarios**)
+Ejecuta una sola vez `supabase/itinerarios.sql` en el SQL Editor. Agrega a los itinerarios "En la portada", precio y traducciones, y permite paradas de tres tipos.
+- Crear, editar, ordenar, publicar (o dejar como borrador) y eliminar itinerarios. Cada parada puede ser un lugar, un punto del mapa de descanso o un negocio aliado, con una nota opcional (hora, qué incluye).
+- Los marcados con ★ "En la portada" salen en Inicio, en la sección "Elige tu itinerario". Si no hay ninguno marcado, se muestran los 3 primeros. El turista lo abre, toca "Elegir este itinerario" y queda en Mi Ruta con el mapa.
+- Se guarda todo junto (datos + paradas) con la función `save_itinerary`, que solo acepta administradores.

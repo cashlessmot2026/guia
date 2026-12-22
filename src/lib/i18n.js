@@ -409,6 +409,10 @@ const DICT = {
   'Capa': ['Layer', 'Camada', 'Calque', '레이어', '图层', 'Слой'],
   'Toca un punto para ver el negocio.': ['Tap a pin to see the business.', 'Toque em um ponto para ver o negócio.', 'Touchez un point pour voir le commerce.', '핀을 눌러 업체를 확인하세요.', '点击地图上的点查看商家。', 'Нажмите на точку, чтобы увидеть заведение.'],
   'Ubicación': ['Location', 'Localização', 'Emplacement', '위치', '位置', 'Расположение'],
+  // Itinerarios del admin en la portada
+  'Elige tu itinerario': ['Choose your itinerary', 'Escolha seu roteiro', 'Choisissez votre itinéraire', '일정을 선택하세요', '选择你的行程', 'Выберите маршрут'],
+  'Planes listos para vivir la isla. Toca el que más te guste.': ['Ready-made plans to enjoy the island. Tap the one you like best.', 'Planos prontos para viver a ilha. Toque no que mais gostar.', "Des plans prêts pour vivre l'île. Touchez celui qui vous plaît le plus.", '섬을 즐길 준비된 일정입니다. 마음에 드는 것을 누르세요.', '为你准备好的畅游海岛方案，点选你最喜欢的。', 'Готовые планы для отдыха на острове. Выберите понравившийся.'],
+  'Borrador: los turistas aún no ven este itinerario.': ['Draft: travelers cannot see this itinerary yet.', 'Rascunho: os turistas ainda não veem este roteiro.', 'Brouillon : les voyageurs ne voient pas encore cet itinéraire.', '임시 저장: 여행자에게 아직 보이지 않는 일정입니다.', '草稿：游客还看不到此行程。', 'Черновик: туристы пока не видят этот маршрут.'],
 };
 
 export function detectLang() {

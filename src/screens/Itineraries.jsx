@@ -5,6 +5,7 @@ import { go } from '../lib/router.js';
 import { sized } from '../lib/geo.js';
 import { MyPlans, PlannerBanner } from '../components/MyPlans.jsx';
 import { EmptyState, PageHeader, Rating } from '../components/ui.jsx';
+import { stopLink } from '../lib/stops.js';
 
 export function Itineraries() {
   const { catalog, plans, t } = useApp();
@@ -28,13 +29,14 @@ export function Itineraries() {
 }
 
 export function ItineraryCard({ item }) {
-  const { t } = useApp();
+  const { t, tr } = useApp();
   return (
     <button className="itin-card" onClick={() => go(`itinerario/${item.id}`)} style={{ backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(0,22,62,.8)), url(${sized(item.image, 900)})` }}>
-      <span className={`badge badge-${item.color}`}>{item.badgeIcon} {item.badge}</span>
+      {item.badge && <span className={`badge badge-${item.color || 'blue'}`}>{item.badgeIcon} {tr(item, 'badge')}</span>}
+      {item.price && <span className="itin-price">{item.price}</span>}
       <span className="itin-copy">
-        <b>{item.title}</b>
-        <small><Clock size={15} strokeWidth={2.4} /> {item.duration} • {t('{n} paradas', { n: item.stops.length })}</small>
+        <b>{tr(item, 'title')}</b>
+        <small><Clock size={15} strokeWidth={2.4} /> {item.duration ? `${item.duration} • ` : ''}{t('{n} paradas', { n: item.stops.length })}</small>
       </span>
       <span className="round-arrow"><ChevronRight size={22} strokeWidth={2.8} /></span>
     </button>
@@ -42,28 +44,30 @@ export function ItineraryCard({ item }) {
 }
 
 export function ItineraryDetail({ id }) {
-  const { catalog, placesById, startItinerary, t } = useApp();
-  const item = catalog.itineraries.find((it) => it.id === id);
+  const { catalog, placesById, startItinerary, t, tr } = useApp();
+  const item = catalog.itineraries.find((it) => it.id === id) || (catalog.itinerariesAll || []).find((it) => it.id === id);
   if (!item) return <div className="screen"><PageHeader title={t('Itinerario')} /><EmptyState emoji="🧭" title={t('Itinerario no encontrado')} text={t('Puede que haya sido retirado.')} action={t('Ver itinerarios')} onAction={() => go('itinerarios')} /></div>;
-  const stops = item.stops.map((sid) => placesById[sid]).filter(Boolean);
+  const stops = item.stops.map((sid, i) => placesById[sid] && { ...placesById[sid], note: item.stopNotes?.[i] || '' }).filter(Boolean);
   return (
     <div className="screen detail with-cta">
       <div className="detail-hero" style={{ backgroundImage: `linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,0) 30%, rgba(0,20,60,.55)), url(${sized(item.image, 1000)})` }}>
         <PageHeader title="" transparent />
-        <span className={`badge badge-${item.color} hero-badge`}>{item.badgeIcon} {item.badge}</span>
+        {item.badge && <span className={`badge badge-${item.color || 'blue'} hero-badge`}>{item.badgeIcon} {tr(item, 'badge')}</span>}
       </div>
       <div className="detail-body">
-        <h1 className="detail-title">{item.title}</h1>
-        <p className="detail-sub">{item.subtitle}</p>
-        <div className="meta-row"><span><Clock size={16} /> {item.duration}</span><span><MapPin size={16} /> {t('{n} paradas', { n: stops.length })}</span><Rating value={item.rating} /></div>
-        <p className="detail-text">{item.description}</p>
+        {item.active === false && <p className="form-error">{t('Borrador: los turistas aún no ven este itinerario.')}</p>}
+        <h1 className="detail-title">{tr(item, 'title')}</h1>
+        <p className="detail-sub">{tr(item, 'subtitle')}</p>
+        <div className="meta-row">{item.duration && <span><Clock size={16} /> {item.duration}</span>}<span><MapPin size={16} /> {t('{n} paradas', { n: stops.length })}</span><Rating value={item.rating} /></div>
+        {item.price && <p className="offer-price-big">{item.price}</p>}
+        <p className="detail-text pre-line">{tr(item, 'description')}</p>
         <h3 className="block-title">{t('Paradas del recorrido')}</h3>
         <ol className="timeline">
           {stops.map((p, index) => (
-            <li key={p.id} onClick={() => go(`lugar/${p.id}`)}>
+            <li key={`${p.id}-${index}`} onClick={() => go(stopLink(p))}>
               <span className="tl-num">{index + 1}</span>
               <img src={sized(p.image, 200)} alt="" loading="lazy" />
-              <div><b>{p.name}</b><small>{p.area} · {p.duration}</small></div>
+              <div><b>{p.name}</b><small>{[p.area, p.duration].filter(Boolean).join(' · ')}</small>{p.note && <small className="tl-note">{p.note}</small>}</div>
               <ChevronRight size={18} className="muted-icon" />
             </li>
           ))}

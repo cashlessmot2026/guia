@@ -3,7 +3,7 @@ import { Pencil, RotateCcw, Search } from 'lucide-react';
 import { useApp } from '../context.js';
 import { sized } from '../lib/geo.js';
 import { DICT_KEYS, LANGS, USED_KEYS, defaultText } from '../lib/i18n.js';
-import { savePlace, saveItinerary, setSetting } from '../lib/api.js';
+import { savePlace, setSetting } from '../lib/api.js';
 import { childrenOf } from '../lib/sections.js';
 import { MEDIA_KEYS, SECTION_ART, defaultCardImage, defaultHeroImage, savedImage } from '../lib/siteMedia.js';
 import { IMG } from '../data/seed.js';
@@ -195,45 +195,3 @@ function PlaceForm({ place, onClose }) {
 }
 
 // ---------- Itinerarios ----------
-export function ItinerariesAdmin() {
-  const { catalog } = useApp();
-  const [editing, setEditing] = useState(null);
-  return (
-    <>
-      <p className="hint">Edita el título, la descripción y la foto de cada itinerario.</p>
-      <div className="adm-card list-card">
-        {(catalog.itineraries || []).map((it) => (
-          <button key={it.id} className="adm-row adm-row-main" onClick={() => setEditing(it)}>
-            {it.image ? <img src={sized(it.image, 160)} alt="" /> : <span className="adm-emoji">🧭</span>}
-            <div><b>{it.title}</b><small className="muted">{it.badge} · {it.duration} · {it.stops.length} paradas</small></div>
-            <Pencil size={18} className="muted-icon" />
-          </button>
-        ))}
-      </div>
-      <ItineraryForm itinerary={editing} onClose={() => setEditing(null)} />
-    </>
-  );
-}
-
-function ItineraryForm({ itinerary, onClose }) {
-  const [form, setForm] = useState({});
-  const [busy, run] = useSaver();
-  useEffect(() => { if (itinerary) setForm({ ...itinerary }); }, [itinerary]);
-  const set = (key) => (event) => setForm({ ...form, [key]: event.target.value });
-  const submit = (event) => { event.preventDefault(); run(() => saveItinerary(form), 'Itinerario actualizado', onClose); };
-  return (
-    <Sheet open={!!itinerary} onClose={onClose} title="Editar itinerario" className="tall">
-      <form className="form" onSubmit={submit}>
-        <label className="field"><span>Título *</span><input required value={form.title || ''} onChange={set('title')} maxLength={100} /></label>
-        <label className="field"><span>Subtítulo</span><input value={form.subtitle || ''} onChange={set('subtitle')} /></label>
-        <div className="field-row">
-          <label className="field"><span>Etiqueta</span><input value={form.badge || ''} onChange={set('badge')} /></label>
-          <label className="field"><span>Duración</span><input value={form.duration || ''} onChange={set('duration')} /></label>
-        </div>
-        <label className="field"><span>Descripción</span><textarea rows={5} value={form.description || ''} onChange={set('description')} /></label>
-        <div className="field"><span>Foto</span><ImageInput value={form.image || ''} onChange={(image) => setForm({ ...form, image })} folder="itinerarios" /></div>
-        <button className="btn btn-primary full" disabled={busy}>{busy ? 'Guardando…' : 'Guardar itinerario'}</button>
-      </form>
-    </Sheet>
-  );
-}
