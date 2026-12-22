@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, BarChart3, CalendarDays, Coffee, Crown, Eye, GripVertical, Languages, LayoutDashboard, LayoutGrid, Lock, LogOut, MousePointerClick, Pencil, Plus, Search, Settings, Store, Trash2, Upload, User } from 'lucide-react';
+import { ArrowLeft, BarChart3, CalendarDays, Coffee, Crosshair, Crown, Eye, GripVertical, Languages, LayoutDashboard, LayoutGrid, Lock, LogOut, Megaphone, MousePointerClick, Pencil, Plus, Search, Settings, Store, Trash2, Upload, User } from 'lucide-react';
 import { useApp } from '../context.js';
 import { go } from '../lib/router.js';
 import { sized } from '../lib/geo.js';
@@ -7,7 +7,9 @@ import { supabase } from '../lib/supabase.js';
 import { deleteBusiness, fetchReservations, fetchStats, reorderBusinesses, saveBusiness, setSetting, updateReservationStatus, uploadImage } from '../lib/api.js';
 import { LEVELS } from '../data/seed.js';
 import { LevelChip, Sheet, Toggle } from '../components/ui.jsx';
-import { ContentAdmin, RestAdmin } from './AdminContent.jsx';
+import { ContentAdmin, parseCoords, RestAdmin } from './AdminContent.jsx';
+import { LocationPicker } from '../components/PointsMap.jsx';
+import MarketingAdmin from './AdminMarketing.jsx';
 import { ImagesAdmin, TextsAdmin } from './AdminMedia.jsx';
 import Analytics from './AdminAnalytics.jsx';
 import ClientsAdmin from './AdminClients.jsx';
@@ -84,6 +86,7 @@ function AdminPanel() {
     ['negocios', 'Negocios', Store],
     ['contenido', 'Contenido', LayoutGrid],
     ['descanso', 'Mapa', Coffee],
+    ['marketing', 'Marketing', Megaphone],
     ['kriol', 'Kriol', Languages],
     ['reportes', 'Reservas', BarChart3],
     ['config', 'Ajustes', Settings],
@@ -104,11 +107,12 @@ function AdminPanel() {
 
       {section === 'dashboard' && <>
         <div className="seg scroll">
-          {[['analitica', 'Analítica'], ['clientes', 'Clientes'], ['negocios', 'Negocios'], ['prioridades', 'Prioridades'], ['estadisticas', 'Estadísticas de negocios'], ['diccionario', 'Diccionario'], ['imagenes', 'Imágenes'], ['textos', 'Textos']].map(([id, label]) => (
+          {[['analitica', 'Analítica'], ['marketing', 'Marketing'], ['clientes', 'Clientes'], ['negocios', 'Negocios'], ['prioridades', 'Prioridades'], ['estadisticas', 'Estadísticas de negocios'], ['diccionario', 'Diccionario'], ['imagenes', 'Imágenes'], ['textos', 'Textos']].map(([id, label]) => (
             <button key={id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>{label}</button>
           ))}
         </div>
         {tab === 'analitica' && <Analytics />}
+        {tab === 'marketing' && <MarketingAdmin />}
         {tab === 'clientes' && <ClientsAdmin />}
         {tab === 'negocios' && <PriorityBoard businesses={businesses} onEdit={setEditing} />}
         {tab === 'prioridades' && <LevelsBoard businesses={businesses} />}
@@ -120,6 +124,7 @@ function AdminPanel() {
       {section === 'negocios' && <BusinessManager businesses={businesses} onEdit={setEditing} />}
       {section === 'contenido' && <ContentAdmin />}
       {section === 'descanso' && <RestAdmin />}
+      {section === 'marketing' && <MarketingAdmin />}
       {section === 'kriol' && <KriolAdmin />}
       {section === 'reportes' && <ReservationsAdmin businesses={businesses} />}
       {section === 'config' && <AdminSettings />}
@@ -352,6 +357,21 @@ function BusinessForm({ business, onClose, onSaved }) {
     setForm(business.id ? { ...EMPTY, ...business, gallery: business.gallery || [] } : { ...EMPTY, priority: maxPriority + 10 });
   }, [business]);
   const set = (key) => (event) => setForm({ ...form, [key]: event.target.type === 'checkbox' ? event.target.checked : event.target.value });
+  const [paste, setPaste] = useState('');
+  useEffect(() => { setPaste(''); }, [business]);
+  const applyPaste = (text) => {
+    setPaste(text);
+    const c = parseCoords(text);
+    if (c) setForm((f) => ({ ...f, ...c }));
+  };
+  const useGps = () => {
+    if (!navigator.geolocation) { notify('Este dispositivo no permite la ubicación'); return; }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => setForm((f) => ({ ...f, lat: Number(pos.coords.latitude.toFixed(6)), lng: Number(pos.coords.longitude.toFixed(6)) })),
+      () => notify('No se pudo obtener tu ubicación. Revisa los permisos.'),
+      { enableHighAccuracy: true, timeout: 20000 },
+    );
+  };
 
   const upload = async (event, target) => {
     const file = event.target.files?.[0];
@@ -422,10 +442,16 @@ function BusinessForm({ business, onClose, onSaved }) {
         </div>
         <label className="field"><span>Sitio web</span><input value={form.website || ''} onChange={set('website')} placeholder="www.ejemplo.com" /></label>
         <label className="field"><span>Dirección</span><input value={form.address || ''} onChange={set('address')} /></label>
-        <div className="field-row">
+        <div className="field"><span>Ubicación en el mapa: arrastra el puntero o toca el mapa</span>
+          {business && <LocationPicker key={business.id || 'nuevo'} lat={form.lat} lng={form.lng} onChange={(c) => setForm((f) => ({ ...f, ...c }))} />}
+        </div>
+        <div className="coords-row">
           <label className="field"><span>Latitud</span><input inputMode="decimal" value={form.lat ?? ''} onChange={set('lat')} placeholder="12.58" /></label>
           <label className="field"><span>Longitud</span><input inputMode="decimal" value={form.lng ?? ''} onChange={set('lng')} placeholder="-81.70" /></label>
+          <button type="button" className="btn btn-light btn-sm" onClick={useGps} title="Usar mi ubicación GPS"><Crosshair size={16} /> GPS</button>
         </div>
+        <label className="field"><span>O pega un enlace de Google Maps o “lat, lng”</span><input value={paste} onChange={(event) => applyPaste(event.target.value)} placeholder="https://www.google.com/maps/place/…@12.58,-81.69…" /></label>
+        {paste && !parseCoords(paste) && <p className="hint">No encontré coordenadas en ese texto. Los enlaces cortos (maps.app.goo.gl) hay que abrirlos primero y copiar el enlace largo.</p>}
         <div className="field-row">
           <label className="field"><span>Calificación (0-5)</span><input type="number" step="0.1" min="0" max="5" value={form.rating ?? ''} onChange={set('rating')} /></label>
           <label className="field"><span>Nº de reseñas</span><input type="number" min="0" value={form.reviewsCount ?? ''} onChange={set('reviewsCount')} /></label>

@@ -614,7 +614,7 @@ code { background: #eef4fb; padding: 1px 5px; border-radius: 6px; font-size: 0.9
 .tone-options button.selected { outline: 3px solid var(--navy); outline-offset: 1px; }
 .coords-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; }
 .hint { margin: 0; font-size: 12.5px; color: var(--muted); }
-.admin-nav { grid-template-columns: repeat(7, 1fr) !important; padding-left: 2px !important; padding-right: 2px !important; }
+.admin-nav { grid-template-columns: repeat(8, 1fr) !important; padding-left: 2px !important; padding-right: 2px !important; }
 .seg.two { grid-template-columns: repeat(2, 1fr); }
 .adm-body > .seg { margin-top: 0; }
 
@@ -1132,3 +1132,67 @@ code { background: #eef4fb; padding: 1px 5px; border-radius: 6px; font-size: 0.9
 .iphone-note { display: flex; align-items: center; gap: 12px; margin: 16px 18px 0; padding: 13px 15px; border-radius: 18px; background: var(--blue-soft); color: var(--navy); font-size: 14.5px; line-height: 1.4; }
 .iphone-note svg { flex-shrink: 0; color: var(--blue); }
 @media (min-width: 900px) { .iphone-note { max-width: 1080px; width: calc(100% - 56px); margin: 18px auto 0; } }
+
+/* ---------- Marketing: banner de pantalla completa ---------- */
+.promo-screen { position: fixed; inset: 0; z-index: 120; background: #000; display: flex; align-items: center; justify-content: center; animation: fadeIn 0.25s; }
+.promo-screen picture, .promo-screen-media { width: 100%; height: 100%; }
+.promo-screen-media { display: block; object-fit: cover; }
+.promo-screen-hit { position: absolute; inset: 0; background: transparent; cursor: pointer; }
+.promo-screen-progress { position: absolute; z-index: 2; top: 0; left: 0; right: 0; height: 4px; background: rgba(255, 255, 255, 0.25); }
+.promo-screen-progress i { display: block; height: 100%; width: 100%; background: var(--yellow); transform-origin: left; animation: promoBar linear forwards; }
+@keyframes promoBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.promo-screen-top { position: absolute; z-index: 2; top: calc(var(--safe-t) + 14px); right: 14px; }
+.promo-screen-skip { display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 999px; background: rgba(0, 0, 0, 0.55); color: #fff; font-weight: 700; font-size: 14px; backdrop-filter: blur(6px); }
+.promo-screen-skip.is-count { padding: 9px 13px; }
+.promo-screen-cta { position: absolute; z-index: 2; left: 0; right: 0; bottom: calc(var(--safe-b) + 34px); display: flex; justify-content: center; padding: 0 24px; }
+.promo-screen-cta .btn { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
+
+/* ---------- Avisos (push y geocercas) ---------- */
+.alerts-card { position: relative; display: flex; align-items: center; gap: 12px; margin: 16px 18px 0; padding: 14px 34px 14px 14px; border-radius: 20px; background: linear-gradient(135deg, #0d2a5c, #0b5bd3); color: #fff; box-shadow: var(--shadow); }
+.alerts-card.is-compact { margin: 0 0 12px; padding: 12px 14px; background: #fff; color: var(--navy); box-shadow: var(--shadow-sm); }
+.alerts-icon { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: rgba(255, 255, 255, 0.16); }
+.alerts-card.is-compact .alerts-icon { background: var(--blue-soft); color: var(--blue); }
+.alerts-copy { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.alerts-copy b { font-size: 15.5px; line-height: 1.2; }
+.alerts-copy small { font-size: 13px; opacity: 0.85; line-height: 1.3; }
+
+/* ---------- Tours y ofertas ---------- */
+.offer-card { position: relative; }
+.offer-price { position: absolute; top: 10px; right: 10px; padding: 4px 9px; border-radius: 999px; background: rgba(13, 42, 92, 0.85); color: #fff; font-size: 12.5px; font-weight: 800; }
+.offer-price-big { margin: 4px 0 10px; font-size: 22px; font-weight: 800; color: var(--blue); }
+.offer-biz { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px; margin: 6px 0 4px; border-radius: 16px; background: #fff; box-shadow: var(--shadow-sm); text-align: left; }
+.offer-biz img { width: 54px; height: 54px; border-radius: 12px; object-fit: cover; }
+.offer-biz div { display: flex; flex-direction: column; gap: 1px; }
+.offer-biz small { color: var(--muted); font-size: 12.5px; display: flex; align-items: center; gap: 3px; }
+.offer-biz b { color: var(--navy); font-size: 16px; }
+.offer-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 6px; }
+.pre-line { white-space: pre-line; }
+.detail-offers { padding-bottom: 110px; }
+
+/* ---------- Mapa de negocios aliados ---------- */
+.view-switch { display: flex; gap: 6px; margin: 0 18px 12px; padding: 4px; border-radius: 14px; background: #fff; box-shadow: var(--shadow-sm); width: max-content; }
+.view-switch button { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 11px; font-weight: 700; color: var(--muted); }
+.view-switch button.active { background: var(--blue); color: #fff; }
+.biz-map { display: flex; flex-direction: column; gap: 10px; padding: 0 18px 8px; }
+.biz-map-box { position: relative; height: min(62dvh, 520px); border-radius: 20px; overflow: hidden; box-shadow: var(--shadow-sm); }
+.biz-map-card { display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 10px; border-radius: 18px; background: #fff; box-shadow: var(--shadow); text-align: left; color: var(--navy); }
+.biz-map-card img { width: 64px; height: 64px; border-radius: 14px; object-fit: cover; }
+.biz-map-card div { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.biz-map-card small { color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 3px; }
+.biz-mini-map { position: relative; height: 220px; border-radius: 18px; overflow: hidden; margin-bottom: 8px; box-shadow: var(--shadow-sm); }
+
+/* ---------- Admin: marketing ---------- */
+.tall-thumb { object-fit: cover; }
+.fence-badge { flex: 0 0 auto; width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: var(--blue-soft); color: var(--blue); }
+.push-preview { display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: start; padding: 12px; border-radius: 16px; background: #eef2f8; }
+.push-preview img { width: 40px; height: 40px; border-radius: 10px; }
+.push-preview div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.push-preview b { font-size: 14.5px; color: #111; }
+.push-preview small { font-size: 13px; color: #444; overflow-wrap: anywhere; }
+.push-preview .push-preview-img { grid-column: 1 / -1; width: 100%; height: 140px; object-fit: cover; border-radius: 12px; }
+
+@media (min-width: 900px) {
+  .alerts-card { max-width: 1080px; margin: 22px auto 0; width: calc(100% - 56px); }
+  .view-switch { margin-left: 28px; }
+  .biz-map { padding: 0 28px 12px; }
+}

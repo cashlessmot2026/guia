@@ -1,10 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Globe, Heart, Images, MapPin, MessageCircle, Navigation, Phone } from 'lucide-react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, Globe, Heart, Images, List, Map as MapIcon, MapPin, MessageCircle, Navigation, Phone } from 'lucide-react';
 import { useApp } from '../context.js';
 import { back, go } from '../lib/router.js';
 import { directionsUrl, distanceKm, formatKm, sized, telUrl, webUrl, whatsappUrl } from '../lib/geo.js';
 import { createReservation, trackEvent } from '../lib/api.js';
 import { EmptyState, PageHeader, Rating, Sheet } from '../components/ui.jsx';
+import { OfferStrip } from './Offers.jsx';
+
+// El mapa (Leaflet) se carga solo cuando se abre, para que la app inicie rápido.
+const PointsMap = lazy(() => import('../components/PointsMap.jsx'));
+const located = (list) => list.filter((b) => b.lat != null && b.lng != null && !Number.isNaN(b.lat) && !Number.isNaN(b.lng));
+const bizPoint = (b) => ({ id: b.id, name: b.name, lat: b.lat, lng: b.lng, icon: b.image, color: b.level === 'Premium' || b.level === 'Prioritario' ? '#f5b400' : '#0b5bd3' });
 
 const badgeFor = (level, t) => (level === 'Premium' ? '👑 Premium' : level === 'Prioritario' ? '🔥 Top' : `⭐ ${t('Aliado')}`);
 
@@ -15,14 +21,49 @@ export function Businesses() {
     const timer = setInterval(() => setTick((t) => t + 1), 4500);
     return () => clearInterval(timer);
   }, []);
+  const [view, setView] = useState('lista');
+  const onMap = located(publicBusinesses);
   return (
     <div className="screen">
       <PageHeader title={t('Negocios Prioritarios')} />
       <p className="screen-lead strong">{t('Disfruta más con nuestros aliados')}</p>
       {publicBusinesses.length === 0 && <EmptyState emoji="🏝️" title={t('Pronto tendremos aliados')} text={t('Aún no hay negocios publicados.')} />}
-      <div className="biz-list">
-        {publicBusinesses.map((b, i) => <BusinessBanner key={b.id} business={b} frame={tick + i} />)}
+      {onMap.length > 0 && (
+        <div className="view-switch">
+          <button className={view === 'lista' ? 'active' : ''} onClick={() => setView('lista')}><List size={17} /> {t('Lista')}</button>
+          <button className={view === 'mapa' ? 'active' : ''} onClick={() => setView('mapa')}><MapIcon size={17} /> {t('Mapa')}</button>
+        </div>
+      )}
+      {view === 'mapa' && onMap.length > 0 ? <BusinessesMap businesses={onMap} /> : (
+        <div className="biz-list">
+          {publicBusinesses.map((b, i) => <BusinessBanner key={b.id} business={b} frame={tick + i} />)}
+        </div>
+      )}
+      <OfferStrip />
+    </div>
+  );
+}
+
+// Mapa con la ubicación de los negocios aliados.
+function BusinessesMap({ businesses }) {
+  const { userPos, t } = useApp();
+  const [active, setActive] = useState(null);
+  const selected = businesses.find((b) => b.id === active);
+  const km = selected && formatKm(distanceKm(userPos, selected));
+  return (
+    <div className="biz-map">
+      <div className="biz-map-box">
+        <Suspense fallback={<div className="screen-loading"><span /></div>}>
+          <PointsMap points={businesses.map(bizPoint)} activeId={active} userPos={userPos} onSelect={(p) => setActive(p.id)} layerLabel={t('Capa')} />
+        </Suspense>
       </div>
+      {selected ? (
+        <button className="biz-map-card" onClick={() => go(`negocio/${selected.id}`)}>
+          <img src={sized(selected.image, 200)} alt="" />
+          <div><b>{selected.name}</b><small>{selected.tagline || selected.category}</small>{km && <small><MapPin size={12} /> {km}</small>}</div>
+          <ArrowRight size={20} />
+        </button>
+      ) : <p className="muted small center">{t('Toca un punto para ver el negocio.')}</p>}
     </div>
   );
 }
@@ -100,8 +141,20 @@ export function BusinessDetail({ id }) {
         </div>
         <h3 className="block-title">{t('Descripción')}</h3>
         <p className="detail-text">{business.description || business.tagline}</p>
+        {business.lat != null && business.lng != null && (
+          <>
+            <h3 className="block-title">{t('Ubicación')}</h3>
+            <div className="biz-mini-map">
+              <Suspense fallback={<div className="screen-loading"><span /></div>}>
+                <PointsMap points={[bizPoint(business)]} activeId={business.id} userPos={userPos} layerLabel={t('Capa')} />
+              </Suspense>
+            </div>
+            {business.address && <p className="muted small"><MapPin size={13} /> {business.address}</p>}
+          </>
+        )}
         {dbStatus !== 'ok' && <p className="muted small">{t('Modo sin conexión a la base de datos: tu solicitud se guardará en este dispositivo.')}</p>}
       </div>
+      <div className="detail-offers"><OfferStrip businessId={business.id} title={t('Tours y ofertas de {name}', { name: business.name })} /></div>
       <div className="cta-bar"><button className="btn btn-primary full big" onClick={() => setReserveOpen(true)}>{business.ctaLabel || t('Reservar')}</button></div>
       <ReserveSheet open={reserveOpen} onClose={() => setReserveOpen(false)} business={business} onDone={addReservation} notify={notify} />
     </div>

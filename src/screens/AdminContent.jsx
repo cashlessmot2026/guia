@@ -18,7 +18,7 @@ const LINKS = [
   ['negocios', 'Negocios aliados'], ['mapa', 'Mi Ruta'], ['viaje', 'Mi Viaje'],
 ];
 
-function NeedsSql() {
+export function NeedsSql() {
   const { catalog } = useApp();
   if (catalog.contentSource === 'supabase') return null;
   return (
@@ -66,7 +66,7 @@ export function ImageInput({ value, onChange, folder = 'contenido', preview = ''
 }
 
 // Campos traducibles: en "Español" se editan los campos base; en otro idioma, form.i18n[idioma].
-function I18nFields({ form, setForm, fields }) {
+export function I18nFields({ form, setForm, fields }) {
   const [lang, setLang] = useState('es');
   const value = (field) => (lang === 'es' ? form[field] : form.i18n?.[lang]?.[field]) || '';
   const set = (field) => (event) => {

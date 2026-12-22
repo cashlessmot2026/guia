@@ -7,3 +7,7 @@ export const STORAGE_BUCKET = 'imagenes';
 export const TILE_URL = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 export const STREET_TILE_URL = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 export const ISLAND_CENTER = [12.55, -81.71];
+// Notificaciones push: Worker de Cloudflare (cloudflare/push-worker) y su llave
+// pública VAPID. La llave privada solo vive como secreto en el Worker.
+export const PUSH_WORKER_URL = import.meta.env.VITE_PUSH_WORKER_URL || 'https://livingsai-push.santiagoroperosagra2025.workers.dev';
+export const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY || 'BHPgBzWGXGK_23QPBjfDBOp6yIwgx4WpGszAdnHN4kBZJjl4nbIFNzo4S7k25udSa8sLB4BVvrFm9Hk6Z5HKa6c';

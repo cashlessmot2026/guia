@@ -4,6 +4,7 @@ import { uid } from './store.js';
 import * as seed from '../data/seed.js';
 import * as content from '../data/content.js';
 import { KRIOL_CATEGORIES, KRIOL_ENTRIES } from '../data/kriol.js';
+import { EMPTY_MARKETING, fetchMarketing } from './marketing.js';
 
 const num = (value) => (value == null || value === '' ? null : Number(value));
 
@@ -39,6 +40,7 @@ export function fallbackCatalog() {
     sections: content.SECTIONS, banners: content.BANNERS,
     restCategories: content.REST_CATEGORIES, restPoints: content.REST_POINTS, contentSource: 'local',
     kriolCategories: KRIOL_CATEGORIES, kriolEntries: KRIOL_ENTRIES, kriolSource: 'local',
+    ...EMPTY_MARKETING,
   };
 }
 
@@ -63,6 +65,7 @@ export async function fetchCatalog() {
     settings: { ...seed.SETTINGS, ...Object.fromEntries(settings.map((s) => [s.key, s.value])) },
     source: 'supabase',
     ...(await fetchContent()),
+    ...(await fetchMarketing()),
   };
 }
 
@@ -246,6 +249,9 @@ export function subscribeCatalog(onChange) {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'rest_categories' }, debounced)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'kriol_entries' }, debounced)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'kriol_categories' }, debounced)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'promo_screens' }, debounced)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'promotions' }, debounced)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'geofences' }, debounced)
     .subscribe();
   return () => { clearTimeout(timer); supabase.removeChannel(channel); };
 }

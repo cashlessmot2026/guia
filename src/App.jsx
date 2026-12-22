@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { WifiOff } from 'lucide-react';
 import { AppContext } from './context.js';
 import { useRoute, go } from './lib/router.js';
@@ -8,7 +8,7 @@ import { pagePath, track, visitorId } from './lib/analytics.js';
 import { supabase } from './lib/supabase.js';
 import { buildAgentReply, WELCOME } from './lib/agent.js';
 import { detectLang, makeT, makeTr, localeOf } from './lib/i18n.js';
-import { useInstall } from './lib/install.js';
+import { isIOS, useInstall } from './lib/install.js';
 import { BottomNav, SiteFooter } from './components/ui.jsx';
 import { ChatAgent, Drawer, InstallHelp, LanguageSheet, Notifications } from './components/Overlays.jsx';
 import Splash from './screens/Splash.jsx';
@@ -18,6 +18,11 @@ import { BusinessDetail, Businesses } from './screens/Businesses.jsx';
 import { Explore, Favorites, PlaceDetail, Reservations } from './screens/Explore.jsx';
 import Trip from './screens/Trip.jsx';
 import SectionPage from './screens/Section.jsx';
+import { OfferDetail } from './screens/Offers.jsx';
+import PromoScreen from './components/PromoScreen.jsx';
+import { pickPromoScreen } from './lib/promo.js';
+import { currentPushSubscription, disablePush, enablePush } from './lib/marketing.js';
+import { useGeofences } from './lib/useGeofences.js';
 
 const loadMap = () => import('./screens/RouteMap.jsx');
 const loadAdmin = () => import('./screens/Admin.jsx');
@@ -31,7 +36,7 @@ const Kriol = lazy(loadKriol);
 const Planner = lazy(loadPlanner);
 
 const NAV_SCREENS = { inicio: 'inicio', itinerarios: 'itinerarios', viaje: 'viaje', explorar: 'inicio', negocios: 'inicio', favoritos: 'viaje', reservas: 'viaje', seccion: 'inicio', descanso: 'inicio', kriol: 'inicio' };
-const WEB_NAV_SCREENS = { mapa: 'mapa', itinerario: 'itinerarios', crear: 'itinerarios', plan: 'itinerarios', lugar: 'inicio', negocio: 'inicio' };
+const WEB_NAV_SCREENS = { mapa: 'mapa', itinerario: 'itinerarios', crear: 'itinerarios', plan: 'itinerarios', lugar: 'inicio', negocio: 'inicio', oferta: 'inicio' };
 const EMPTY_TRIP = { stops: [] };
 
 function showSplashInitially() {
@@ -129,6 +134,97 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, visitorOn]);
   const record = (event) => { if (visitorOn) track(event, { path: page, lang }); };
+  const recordAt = (event, path) => { if (visitorOn) track(event, { path, lang }); };
+
+  // Notificación push tocada: la app se abre con ?src=push. Se cuenta y se limpia el enlace.
+  useEffect(() => {
+    if (route.query.get('src') !== 'push') return;
+    if (visitorOn) track('push_open', { path: page, lang });
+    const q = new URLSearchParams(route.query);
+    q.delete('src');
+    const path = window.location.hash.replace(/^#\/?/, '').split('?')[0];
+    go(`${path}${q.toString() ? `?${q}` : ''}`, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route.key, visitorOn]);
+
+  // Banner de pantalla completa al abrir la app (una vez por sesión y hasta el
+  // máximo de veces por persona que eligió el admin). Luego se ve la portada.
+  const [promo, setPromo] = useState(null);
+  const promoChecked = useRef(false);
+  const appStart = useRef(Date.now());
+  useEffect(() => {
+    if (promoChecked.current || dbStatus === 'cargando' || !sessionReady) return undefined;
+    promoChecked.current = true;
+    let shown = false;
+    let alive = true;
+    try { if (sessionStorage.getItem('sax-promo-done')) return undefined; } catch { /* sin almacenamiento */ }
+    if (session || route.name === 'admin' || route.query.get('src') === 'push' || Date.now() - appStart.current > 10000) return undefined;
+    const views = readStore('sax-promo-views', {});
+    const pick = pickPromoScreen(catalog.promoScreens, views);
+    if (!pick) return undefined;
+    const show = () => {
+      if (shown || !alive) return;
+      shown = true;
+      saveStore('sax-promo-views', { ...views, [pick.id]: (views[pick.id] || 0) + 1 });
+      try { sessionStorage.setItem('sax-promo-done', '1'); } catch { /* sin almacenamiento */ }
+      setPromo(pick);
+      track('promo_view', { path: `banner/${pick.id}`, lang });
+    };
+    // Espera a que cargue la imagen para que el tiempo en pantalla sea real.
+    const wide = window.matchMedia?.('(min-width: 900px) and (orientation: landscape)').matches && pick.imageWide;
+    if (/\.(mp4|webm|mov)(\?|$)/i.test(pick.image)) show();
+    else {
+      const img = new Image();
+      img.onload = show;
+      img.src = wide || pick.image;
+    }
+    const giveUp = setTimeout(() => { alive = false; }, 5000);
+    return () => clearTimeout(giveUp);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dbStatus, sessionReady]);
+  const closePromo = (reason) => {
+    if (reason === 'skip' && promo) track('promo_skip', { path: `banner/${promo.id}`, lang });
+    setPromo(null);
+  };
+
+  // Avisos: notificaciones push (ofertas) y geocercas (negocios cercanos).
+  const [geoAlerts, setGeoAlerts] = useLocalState('sax-geo-alerts', false);
+  const [pushOn, setPushOn] = useState(false);
+  const [nearby, setNearby] = useState([]);
+  useEffect(() => { currentPushSubscription().then((sub) => setPushOn(!!sub)).catch(() => {}); }, []);
+  useGeofences({
+    enabled: geoAlerts && !session,
+    fences: catalog.geofences,
+    businesses: catalog.businesses,
+    onPosition: (pos) => setUserPos({ lat: pos.lat, lng: pos.lng }),
+    onAlert: (fence, business, url) => {
+      recordAt('geo_alert', `geo/${fence.id}`);
+      setNearby((list) => [{ id: `geo-${fence.id}-${Date.now()}`, icon: '📍', title: fence.title, text: fence.body || business?.tagline || '', path: url || null }, ...list].slice(0, 5));
+      if (document.visibilityState === 'visible') notify(fence.title);
+    },
+  });
+  const enableAlerts = async () => {
+    let ok = false;
+    try { await enablePush(lang); setPushOn(true); ok = true; recordAt('push_optin', 'push'); }
+    catch (error) {
+      if (error?.message === 'denied') notify(t('Permite las notificaciones en tu navegador para recibir avisos'));
+      else if (error?.message === 'unsupported') notify(isIOS ? t('En iPhone, instala primero la app (Compartir → Añadir a inicio)') : t('Tu navegador no permite notificaciones'));
+      else console.warn('[Push]', error);
+    }
+    if (navigator.geolocation) {
+      await new Promise((resolve) => navigator.geolocation.getCurrentPosition(
+        (pos) => { setUserPos({ lat: pos.coords.latitude, lng: pos.coords.longitude }); setGeoAlerts(true); ok = true; resolve(); },
+        () => resolve(), { enableHighAccuracy: true, timeout: 20000 },
+      ));
+    }
+    if (ok) notify(t('¡Listo! Te avisaremos de ofertas y aliados cercanos'));
+  };
+  const disableAlerts = async () => {
+    setGeoAlerts(false);
+    try { await disablePush(); } catch { /* ya estaba desactivado */ }
+    setPushOn(false);
+    notify(t('Avisos desactivados'));
+  };
 
   // Los itinerarios por días viven en el teléfono; una copia va a Supabase para
   // el Panel Admin. Si no hay conexión se envía al recuperarla.
@@ -225,9 +321,10 @@ export default function App() {
     if (trip.started && next) items.push({ id: `trip-${next.id}`, icon: '🧭', title: t('Recorrido en curso'), text: t('Tu siguiente parada es {name}.', { name: placesById[next.id]?.name }), path: 'mapa' });
     if (catalog.settings.priority_enabled) publicBusinesses.filter((b) => b.level === 'Premium' || b.level === 'Prioritario').slice(0, 3)
       .forEach((b) => items.push({ id: `biz-${b.id}`, icon: '🔥', title: b.name, text: b.tagline, path: `negocio/${b.id}` }));
+    nearby.forEach((n) => items.push(n));
     items.push({ id: 'tip-sun', icon: '🌞', title: t('Consejo de tu guía'), text: t('Lleva agua, gorra y protector solar. Haz pausas a la sombra.'), path: null });
     return items;
-  }, [trip, placesById, publicBusinesses, catalog.settings.priority_enabled, t]);
+  }, [trip, placesById, publicBusinesses, catalog.settings.priority_enabled, nearby, t]);
   const notifSignature = notifications.map((n) => n.id).join('|');
 
   const ctx = {
@@ -240,6 +337,7 @@ export default function App() {
     openNotifications: () => { setNotifOpen(true); setSeenNotifs(notifSignature); },
     hasNotifications: seenNotifs !== notifSignature, install, canInstall: !installed, canPrompt, promptInstall, session, isAdmin,
     lang, setLang, t, tr, locale,
+    alerts: { push: pushOn, geo: geoAlerts }, enableAlerts, disableAlerts,
   };
 
   const startApp = () => {
@@ -265,6 +363,7 @@ export default function App() {
     case 'seccion': screen = <SectionPage key={route.param} id={route.param} />; break;
     case 'descanso': screen = <RestMap key={route.key} query={route.query} />; break;
     case 'kriol': screen = <Kriol key={route.key} query={route.query} />; break;
+    case 'oferta': screen = <OfferDetail key={route.param} id={route.param} onSeen={(id) => recordAt('offer_view', `oferta/${id}`)} />; break;
     default: screen = <Home />;
   }
   const navTab = NAV_SCREENS[route.name];
@@ -288,6 +387,7 @@ export default function App() {
           <Notifications open={notifOpen} onClose={() => setNotifOpen(false)} items={notifications} />
           <InstallHelp open={installHelp} onClose={() => setInstallHelp(false)} />
           {toast && <div className="toast" role="status">{toast}</div>}
+          {promo && <PromoScreen promo={promo} onDone={closePromo} onClick={() => track('promo_click', { path: `banner/${promo.id}`, lang })} />}
         </div>
       </div>
     </AppContext.Provider>

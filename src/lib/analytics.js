@@ -46,5 +46,5 @@ export async function track(event, { path = null, lang = null } = {}) {
 
 // Pantalla que se registra: "inicio", "descanso", "seccion/explore", "lugar/johnny"…
 export function pagePath(route) {
-  return ['seccion', 'lugar', 'negocio', 'itinerario'].includes(route.name) && route.param ? `${route.name}/${route.param}` : route.name;
+  return ['seccion', 'lugar', 'negocio', 'itinerario', 'oferta'].includes(route.name) && route.param ? `${route.name}/${route.param}` : route.name;
 }

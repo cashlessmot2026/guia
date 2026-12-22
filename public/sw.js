@@ -2,7 +2,7 @@
 // - HTML: red primero (para recibir actualizaciones) con respaldo en caché.
 // - JS/CSS con hash: caché primero.
 // - Fotos y mapa satelital: caché primero (permite usar la app sin conexión).
-const VERSION = 'v3.8.1';
+const VERSION = 'v3.9.0';
 const SHELL = `sax-shell-${VERSION}`;
 const RUNTIME = 'sax-runtime';
 const IMAGES = 'sax-images';
@@ -91,4 +91,47 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(staleWhileRevalidate(request));
   }
   // Supabase (datos) y demás peticiones pasan directo a la red.
+});
+
+// ---------- Notificaciones push (enviadas desde el Panel Admin) ----------
+// El mensaje llega aunque la app esté cerrada o minimizada.
+self.addEventListener('push', (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch { data = { title: 'Livingsai', body: event.data?.text() || '' }; }
+  const title = data.title || 'Livingsai';
+  const options = {
+    body: data.body || '',
+    icon: new URL('icon-192.png', BASE).href,
+    badge: new URL('favicon.png', BASE).href,
+    tag: data.tag || undefined,
+    data: { url: data.url || '', push: true },
+    vibrate: [120, 60, 120],
+  };
+  if (data.image) options.image = data.image;
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+// Ruta interna ("negocio/abc") → enlace de la app; https://… se abre tal cual.
+function targetUrl(link, fromPush) {
+  if (/^https?:\/\//i.test(link || '')) return link;
+  const path = String(link || '').replace(/^#?\/?/, '');
+  const mark = fromPush ? `${path.includes('?') ? '&' : '?'}src=push` : '';
+  return `${BASE}#/${path}${mark}`;
+}
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const { url = '', push = false } = event.notification.data || {};
+  const target = targetUrl(url, push);
+  event.waitUntil((async () => {
+    const external = !target.startsWith(BASE);
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const app = windows.find((c) => c.url.startsWith(BASE));
+    if (app && !external) {
+      await app.focus();
+      try { await app.navigate(target); } catch { app.postMessage({ type: 'open', url: target }); }
+      return;
+    }
+    await self.clients.openWindow(target);
+  })());
 });

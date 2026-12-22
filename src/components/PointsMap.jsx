@@ -101,11 +101,12 @@ export default function PointsMap({ points, activeId, userPos, onSelect, layerLa
 }
 
 // Selector de ubicación para el admin: arrastra el puntero o toca el mapa.
-export function LocationPicker({ lat, lng, onChange }) {
+export function LocationPicker({ lat, lng, onChange, radius }) {
   const elRef = useRef(null);
   const mapRef = useRef(null);
   const layersRef = useRef(null);
   const markerRef = useRef(null);
+  const circleRef = useRef(null);
   const changeRef = useRef(onChange);
   changeRef.current = onChange;
   const [, toggle] = useBaseToggle(mapRef, layersRef);
@@ -120,8 +121,9 @@ export function LocationPicker({ lat, lng, onChange }) {
       icon: L.divIcon({ className: 'rp-wrap', html: '<div class="rp-pin is-active" style="--c:#f5b400"><span>📍</span></div>', iconSize: [40, 48], iconAnchor: [20, 46] }),
     }).addTo(map);
     const emit = (ll) => changeRef.current?.({ lat: Number(ll.lat.toFixed(6)), lng: Number(ll.lng.toFixed(6)) });
+    marker.on('drag', () => circleRef.current?.setLatLng(marker.getLatLng()));
     marker.on('dragend', () => emit(marker.getLatLng()));
-    map.on('click', (event) => { marker.setLatLng(event.latlng); emit(event.latlng); });
+    map.on('click', (event) => { marker.setLatLng(event.latlng); circleRef.current?.setLatLng(event.latlng); emit(event.latlng); });
     markerRef.current = marker;
     mapRef.current = map;
     setTimeout(() => map.invalidateSize(), 250);
@@ -129,12 +131,22 @@ export function LocationPicker({ lat, lng, onChange }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Geocerca: círculo con el radio en metros alrededor del puntero.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    if (!radius) { circleRef.current?.remove(); circleRef.current = null; return; }
+    if (!circleRef.current) circleRef.current = L.circle(markerRef.current.getLatLng(), { radius: Number(radius), color: '#0b5bd3', weight: 2, fillColor: '#1d7cf2', fillOpacity: 0.18 }).addTo(map);
+    else circleRef.current.setRadius(Number(radius));
+  }, [radius]);
+
   // Si el admin escribe coordenadas a mano, mueve el puntero.
   useEffect(() => {
     if (!has || !markerRef.current) return;
     const current = markerRef.current.getLatLng();
     if (Math.abs(current.lat - Number(lat)) > 1e-6 || Math.abs(current.lng - Number(lng)) > 1e-6) {
       markerRef.current.setLatLng([Number(lat), Number(lng)]);
+      circleRef.current?.setLatLng([Number(lat), Number(lng)]);
       mapRef.current?.setView([Number(lat), Number(lng)], Math.max(mapRef.current.getZoom(), 15));
     }
   }, [lat, lng, has]);

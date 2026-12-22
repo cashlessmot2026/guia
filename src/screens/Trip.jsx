@@ -7,6 +7,7 @@ import { downloadOffline } from '../lib/offline.js';
 import IphoneNote from '../components/IphoneNote.jsx';
 import { MyPlans, PlannerBanner } from '../components/MyPlans.jsx';
 import { PageHeader } from '../components/ui.jsx';
+import { AlertsCard } from '../components/Alerts.jsx';
 
 export default function Trip() {
   const { profile, setProfile, plans, trip, placesById, catalog, openChat, notify, install, canInstall, offlineReady, setOfflineReady, t } = useApp();
@@ -95,6 +96,7 @@ export default function Trip() {
         <MessageCircle className="help-icon" size={96} strokeWidth={1.6} />
       </button>
 
+      <AlertsCard compact />
       {canInstall && <button className="install-row" onClick={install}><Smartphone size={20} /> {t('Instalar Livingsai en tu teléfono')} <ArrowRight size={16} /></button>}
       <IphoneNote />
     </div>

@@ -1,0 +1,15 @@
+# Worker de notificaciones push de Livingsai.
+# Publicar:   npx wrangler deploy        (desde esta carpeta)
+# Secreto:    npx wrangler secret put VAPID_PRIVATE_KEY
+name = "livingsai-push"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+account_id = "3b40dab9bb132417362dcb38d8a32334"
+
+[vars]
+SUPABASE_URL = "https://bqiyybghnzjpnvkvntqg.supabase.co"
+SUPABASE_KEY = "sb_publishable_sq-MhdfPI3kddGGZsacMGw_DzsMrHJ_"
+VAPID_PUBLIC_KEY = "BHPgBzWGXGK_23QPBjfDBOp6yIwgx4WpGszAdnHN4kBZJjl4nbIFNzo4S7k25udSa8sLB4BVvrFm9Hk6Z5HKa6c"
+VAPID_SUBJECT = "https://livingsanandres.online"
+ALLOWED_ORIGINS = "https://livingsanandres.online,https://www.livingsanandres.online,https://cashlessmot2026.github.io"

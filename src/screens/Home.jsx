@@ -12,6 +12,8 @@ import { Rating, SectionTitle } from '../components/ui.jsx';
 import { IMG } from '../data/seed.js';
 import { useLocalState } from '../lib/store.js';
 import { isIOS } from '../lib/install.js';
+import { AlertsCard } from '../components/Alerts.jsx';
+import { OfferStrip } from './Offers.jsx';
 
 export default function Home() {
   const { catalog, publicBusinesses, profile, openDrawer, openNotifications, openLanguage, hasNotifications, openChat, install, canInstall, canPrompt, t } = useApp();
@@ -81,7 +83,11 @@ export default function Home() {
 
       <PlannerBanner />
 
+      <AlertsCard />
+
       {banners.length > 0 && <BannerCarousel items={banners} />}
+
+      <OfferStrip />
 
       <SectionTitle icon="⭐" title={t('Recomendados para ti')} action={t('Ver más')} onAction={() => go('explorar')} />
       <div className="h-scroll">
