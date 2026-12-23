@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, BarChart3, CalendarDays, Coffee, Crosshair, Crown, Eye, GripVertical, Languages, LayoutDashboard, LayoutGrid, Lock, LogOut, Megaphone, MousePointerClick, Pencil, Plus, Search, Settings, Store, Trash2, Upload, User } from 'lucide-react';
+import { ArrowLeft, BarChart3, CalendarDays, Coffee, Crosshair, Crown, Eye, GripVertical, Languages, LayoutDashboard, LayoutGrid, Lock, LogOut, Megaphone, MousePointerClick, Pencil, Pin, PinOff, Plus, Search, Settings, Store, Trash2, Upload, User } from 'lucide-react';
 import { useApp } from '../context.js';
 import { go } from '../lib/router.js';
 import { sized } from '../lib/geo.js';
 import { supabase } from '../lib/supabase.js';
+import { useLocalState } from '../lib/store.js';
+import { changePassword, passwordProblem } from '../lib/password.js';
 import { deleteBusiness, fetchReservations, fetchStats, reorderBusinesses, saveBusiness, setSetting, updateReservationStatus, uploadImage } from '../lib/api.js';
 import { LEVELS } from '../data/seed.js';
 import { LevelChip, Sheet, Toggle } from '../components/ui.jsx';
@@ -80,6 +82,7 @@ function AdminPanel() {
   const [section, setSection] = useState('dashboard');
   const [tab, setTab] = useState('analitica');
   const [editing, setEditing] = useState(null);
+  const [navPinned, setNavPinned] = useLocalState('sax-admin-nav-pinned', false);
   const businesses = catalog.businesses;
 
   const nav = [
@@ -100,7 +103,7 @@ function AdminPanel() {
   };
 
   return (
-    <div className="screen admin">
+    <div className={`screen admin ${navPinned ? 'nav-pinned' : ''}`}>
       <header className="admin-head">
         <h1><Crown size={26} fill="#ffc928" stroke="#f0a500" /> Panel Admin</h1>
         <button className="icon-btn admin-user" onClick={() => setSection('config')} aria-label="Cuenta"><User size={22} /></button>
@@ -131,9 +134,13 @@ function AdminPanel() {
       {section === 'reportes' && <ReservationsAdmin businesses={businesses} />}
       {section === 'config' && <AdminSettings />}
 
+      {/* Celular: barra inferior. PC: panel lateral que se abre con el puntero y se puede dejar fijo. */}
       <nav className="bottom-nav admin-nav" aria-label="Navegación administración">
+        <button className="admin-nav-pin" onClick={() => setNavPinned(!navPinned)} aria-pressed={navPinned} aria-label={navPinned ? 'Recoger el menú' : 'Dejar fijo el menú'}>
+          {navPinned ? <PinOff size={21} /> : <Pin size={21} />}<span>{navPinned ? 'Recoger menú' : 'Fijar menú'}</span>
+        </button>
         {nav.map(([id, label, Icon]) => (
-          <button key={id} className={section === id ? 'active' : ''} onClick={() => setSection(id)}><Icon size={23} /><span>{label}</span></button>
+          <button key={id} className={section === id ? 'active' : ''} onClick={() => { setSection(id); window.scrollTo(0, 0); }} aria-label={label} aria-current={section === id ? 'page' : undefined}><Icon size={23} /><span>{label}</span></button>
         ))}
       </nav>
       <BusinessForm business={editing} onClose={() => setEditing(null)} onSaved={onSaved} />
@@ -334,6 +341,7 @@ function AdminSettings() {
         <p className="small muted">Sesión iniciada como</p>
         <b>{session?.user?.email}</b>
       </div>
+      <PasswordForm email={session?.user?.email} />
       <div className="adm-card switch-card">
         <span className="switch-icon">🔥</span>
         <b>Mostrar carrusel de negocios prioritarios en Inicio</b>
@@ -343,6 +351,42 @@ function AdminSettings() {
       <button className="btn btn-light full" onClick={() => go('')}>Ver app como turista</button>
       <button className="btn btn-ghost full danger" onClick={async () => { await supabase.auth.signOut(); go(''); }}><LogOut size={18} /> Cerrar sesión</button>
     </div>
+  );
+}
+
+function PasswordForm({ email }) {
+  const { notify } = useApp();
+  const blank = { current: '', next: '', repeat: '' };
+  const [form, setForm] = useState(blank);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const set = (key) => (event) => setForm({ ...form, [key]: event.target.value });
+  const submit = async (event) => {
+    event.preventDefault();
+    const problem = passwordProblem(form);
+    setError(problem);
+    if (problem) return;
+    setBusy(true);
+    try {
+      await changePassword(supabase.auth, { email, current: form.current, next: form.next });
+      setForm(blank);
+      notify('Contraseña cambiada');
+    } catch (e) { setError(e.message); }
+    setBusy(false);
+  };
+  return (
+    <form className="adm-card form" onSubmit={submit}>
+      <b>Cambiar contraseña</b>
+      <input type="email" value={email || ''} autoComplete="username" readOnly hidden />
+      <label className="field"><span>Contraseña actual</span><input type="password" required value={form.current} onChange={set('current')} autoComplete="current-password" /></label>
+      <div className="field-row">
+        <label className="field"><span>Contraseña nueva</span><input type="password" required value={form.next} onChange={set('next')} autoComplete="new-password" /></label>
+        <label className="field"><span>Repite la nueva</span><input type="password" required value={form.repeat} onChange={set('repeat')} autoComplete="new-password" /></label>
+      </div>
+      <p className="hint">Mínimo 8 caracteres. Se cerrará tu sesión en los demás dispositivos.</p>
+      {error && <p className="form-error" role="alert">{error}</p>}
+      <button className="btn btn-primary full" disabled={busy}><Lock size={18} /> {busy ? 'Cambiando…' : 'Cambiar contraseña'}</button>
+    </form>
   );
 }
 

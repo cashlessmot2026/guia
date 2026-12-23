@@ -17,6 +17,7 @@ Bienvenida · Inicio · Itinerarios · Mi Ruta (mapa satelital con recorrido par
    on conflict do nothing;
    ```
 4. En la app: menú ☰ → **Acceso administrador**.
+   La contraseña se cambia en Panel Admin → **Ajustes** → Cambiar contraseña.
 
 Mientras la base de datos no esté configurada, la app funciona con los datos incluidos en `src/data/seed.js`.
 
