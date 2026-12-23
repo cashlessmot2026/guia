@@ -4,6 +4,7 @@ import logoUrl from '../assets/logo.webp';
 import { back, go } from '../lib/router.js';
 import { sized } from '../lib/geo.js';
 import { useApp } from '../context.js';
+import DevContact from './DevContact.jsx';
 
 export function PageHeader({ title, onBack, right, transparent = false, dark = false }) {
   const { t } = useApp();
@@ -66,6 +67,7 @@ export function SiteFooter({ desktopOnly = false }) {
       <nav className="site-footer-links" aria-label="Enlaces">
         {FOOTER_LINKS.map(([label, path]) => <button key={path} onClick={() => go(path)}>{t(label)}</button>)}
       </nav>
+      <DevContact />
       <small>© {new Date().getFullYear()} Livingsai · {t('San Andrés Isla, Colombia')}</small>
     </footer>
   );

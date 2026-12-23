@@ -409,6 +409,10 @@ const DICT = {
   'Capa': ['Layer', 'Camada', 'Calque', '레이어', '图层', 'Слой'],
   'Toca un punto para ver el negocio.': ['Tap a pin to see the business.', 'Toque em um ponto para ver o negócio.', 'Touchez un point pour voir le commerce.', '핀을 눌러 업체를 확인하세요.', '点击地图上的点查看商家。', 'Нажмите на точку, чтобы увидеть заведение.'],
   'Ubicación': ['Location', 'Localização', 'Emplacement', '위치', '位置', 'Расположение'],
+  // Contacto del desarrollador
+  'Publicidad y negocios': ['Advertising and business', 'Publicidade e negócios', 'Publicité et partenariats', '광고 및 비즈니스 문의', '广告与商务合作', 'Реклама и сотрудничество'],
+  'Contacta al desarrollador de Livingsai': ['Contact the developer of Livingsai', 'Fale com o desenvolvedor do Livingsai', 'Contactez le développeur de Livingsai', 'Livingsai 개발자에게 문의하세요', '联系 Livingsai 开发者', 'Свяжитесь с разработчиком Livingsai'],
+  'Hola, vi Livingsai y quiero información sobre publicidad y negocios.': ['Hi, I saw Livingsai and would like information about advertising and business.', 'Olá, vi o Livingsai e quero informações sobre publicidade e negócios.', "Bonjour, j'ai vu Livingsai et je souhaite des informations sur la publicité et les partenariats.", '안녕하세요, Livingsai를 보고 광고 및 비즈니스에 대해 문의드립니다.', '您好，我看到了 Livingsai，想了解广告与商务合作信息。', 'Здравствуйте! Я увидел(а) Livingsai и хочу узнать о рекламе и сотрудничестве.'],
   // Itinerarios del admin en la portada
   'Elige tu itinerario': ['Choose your itinerary', 'Escolha seu roteiro', 'Choisissez votre itinéraire', '일정을 선택하세요', '选择你的行程', 'Выберите маршрут'],
   'Planes listos para vivir la isla. Toca el que más te guste.': ['Ready-made plans to enjoy the island. Tap the one you like best.', 'Planos prontos para viver a ilha. Toque no que mais gostar.', "Des plans prêts pour vivre l'île. Touchez celui qui vous plaît le plus.", '섬을 즐길 준비된 일정입니다. 마음에 드는 것을 누르세요.', '为你准备好的畅游海岛方案，点选你最喜欢的。', 'Готовые планы для отдыха на острове. Выберите понравившийся.'],

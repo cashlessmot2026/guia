@@ -11,3 +11,5 @@ export const ISLAND_CENTER = [12.55, -81.71];
 // pública VAPID. La llave privada solo vive como secreto en el Worker.
 export const PUSH_WORKER_URL = import.meta.env.VITE_PUSH_WORKER_URL || 'https://livingsai-push.santiagoroperosagra2025.workers.dev';
 export const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY || 'BHPgBzWGXGK_23QPBjfDBOp6yIwgx4WpGszAdnHN4kBZJjl4nbIFNzo4S7k25udSa8sLB4BVvrFm9Hk6Z5HKa6c';
+// Desarrollador: contacto para publicidad y negocios (WhatsApp con indicativo de Colombia).
+export const DEV_CONTACT = { whatsapp: '573225137525', phoneLabel: '322 513 7525', email: 'dfurueta@hotmail.com' };

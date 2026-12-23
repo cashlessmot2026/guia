@@ -2,6 +2,7 @@ import { ArrowRight, Download } from 'lucide-react';
 import { isIOS } from '../lib/install.js';
 import { useApp } from '../context.js';
 import { Logo } from '../components/Brand.jsx';
+import DevContact from '../components/DevContact.jsx';
 import { LANGS } from '../lib/i18n.js';
 import { IMG } from '../data/seed.js';
 import { MEDIA_KEYS, savedImage } from '../lib/siteMedia.js';
@@ -27,6 +28,7 @@ export default function Splash({ onStart }) {
         <div className="splash-pill">{t('Tu guía para vivir San Andrés Islas')}</div>
         <button className="btn btn-yellow splash-cta" onClick={onStart}>{t('Comenzar')} <ArrowRight size={24} strokeWidth={2.6} /></button>
         {canInstall && (canPrompt || isIOS) && <button className="splash-install" onClick={install}><Download size={18} /> {t('Instalar app')}</button>}
+        <DevContact compact />
       </div>
     </div>
   );
