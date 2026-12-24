@@ -47,7 +47,7 @@ export function Drawer({ open, onClose, onLanguage }) {
   if (!open) return null;
   const link = (path) => () => { onClose(); go(path); };
   const items = [
-    ['Inicio', House, ''], ['Planea tu viaje por días', CalendarDays, 'plan'], ['¿Necesitas un descanso?', Coffee, 'descanso'], ['Traductor Kriol', Languages, 'kriol'], ['Explorar lugares', Compass, 'explorar'], ['Itinerarios', Route, 'itinerarios'],
+    ['Inicio', House, ''], ['Planea tu viaje por días', CalendarDays, 'plan'], ['¿Para dónde vamos?', Coffee, 'descanso'], ['Traductor Kriol', Languages, 'kriol'], ['Explorar lugares', Compass, 'explorar'], ['Itinerarios', Route, 'itinerarios'],
     ['Mi Ruta', MapIcon, 'mapa'], ['Negocios aliados', Store, 'negocios'], ['Mis favoritos', Heart, 'favoritos'], ['Mis reservas', CalendarDays, 'reservas'],
   ];
   const current = LANGS.find((l) => l.code === lang);

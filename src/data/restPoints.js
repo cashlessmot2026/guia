@@ -1,4 +1,4 @@
-// Puntos del mapa "¿Necesitas un descanso?", tomados de las listas de Google Maps
+// Puntos del mapa "¿Para dónde vamos?", tomados de las listas de Google Maps
 // del recorrido (coordenadas GPS de cada lugar). El admin puede agregar, editar o quitar puntos.
 
 export const REST_POINTS = [

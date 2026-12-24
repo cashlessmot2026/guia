@@ -90,7 +90,7 @@ export default function Home() {
       <button className="rest-banner" onClick={() => go('descanso')}>
         <span className="rest-banner-icon"><Coffee size={30} strokeWidth={2.4} /></span>
         <span className="rest-banner-copy">
-          <b>{t('¿Necesitas un descanso?')}</b>
+          <b>{t('¿Para dónde vamos?')}</b>
           <small>{t('Restaurantes, bares, gasolineras y más en el mapa')}</small>
         </span>
         <span className="rest-banner-go"><MapPin size={16} strokeWidth={2.6} /> {t('Ver el mapa')}</span>

@@ -46,7 +46,7 @@ La llave *publishable* de Supabase está pensada para ir en el navegador; la seg
 
 ## Livingsai v3: contenido editable, mapa de descanso e idiomas
 
-Ejecuta una sola vez `supabase/livingsai.sql` en el SQL Editor de Supabase. Crea las tablas `sections` (menú de inicio), `banners`, `rest_categories` y `rest_points` (mapa "¿Necesitas un descanso?") y les carga el contenido inicial.
+Ejecuta una sola vez `supabase/livingsai.sql` en el SQL Editor de Supabase. Crea las tablas `sections` (menú de inicio), `banners`, `rest_categories` y `rest_points` (mapa "¿Para dónde vamos?") y les carga el contenido inicial.
 Mientras no se ejecute, la app muestra el contenido de `src/data/content.js`, pero el Panel Admin no podrá guardar cambios.
 Idiomas: español (por defecto), inglés, portugués, francés, coreano, mandarín y ruso (`src/lib/i18n.js`).
 
@@ -58,7 +58,7 @@ Idiomas: español (por defecto), inglés, portugués, francés, coreano, mandar�
 - El contenido inicial (`src/data/kriol.js`) está marcado como "pendiente de revisión". Debe revisarlo un hablante raizal antes de promocionarlo.
 
 ### Itinerario por días (`#/plan`)
-- El cliente elige días (1 a 15), personas, ritmo, presupuesto y gustos; la app reparte los puntos del mapa "¿Necesitas un descanso?" en cada día con horario y gasto aproximados. Después puede mover, quitar o agregar cualquiera de los lugares.
+- El cliente elige días (1 a 15), personas, ritmo, presupuesto y gustos; la app reparte los puntos del mapa "¿Para dónde vamos?" en cada día con horario y gasto aproximados. Después puede mover, quitar o agregar cualquiera de los lugares.
 - El cálculo está en `src/lib/planner.js` (sin red, funciona sin conexión) y se prueba con `npm test`.
 - Precios: Panel Admin → Mapa → **Precios**. Se guardan en `app_settings` (`point_prices` y `plan_extras`). Mientras el admin no escriba un precio se usa el rango de la nota del punto; si no hay ninguno se muestra "Precio por confirmar".
 

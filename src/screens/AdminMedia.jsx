@@ -83,7 +83,7 @@ const PRIORITY_KEYS = [
   '¡Hola, {name}!', '¿Qué te gustaría hacer hoy?', 'Buscar lugares, actividades...', 'Living San Andrés', 'Más que un souvenir, una experiencia',
   'Descubre la magia del Caribe', 'Aventuras bajo el mar', 'Vive nuestras raíces', 'Aprende nuestra lengua', 'Tips para tu viaje',
   'Frases en Kriol Raizal', 'Diccionario en Kriol Raizal',
-  '¿Necesitas un descanso?', 'Restaurantes, bares, gasolineras y más en el mapa', 'Ver el mapa',
+  '¿Para dónde vamos?', 'Restaurantes, bares, gasolineras y más en el mapa', 'Ver el mapa',
   'Lleva Livingsai en tu celular', 'Ábrela como app, incluso sin internet.', 'Instalar app',
   'Recomendados para ti', 'Negocios prioritarios', 'Itinerarios para ti', '¿Necesitas ayuda?', 'Pregunta a nuestro Agente Turístico', 'Chatear ahora',
   'Tu guía para vivir San Andrés Islas', 'Comenzar', 'San Andrés Isla, Colombia',

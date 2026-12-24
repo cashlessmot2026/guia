@@ -57,7 +57,7 @@ function LinkSelect({ value, onChange, label = 'Al tocar, abrir…' }) {
   const { catalog } = useApp();
   const options = useMemo(() => [
     ['', 'Solo abrir la app'],
-    ['negocios', 'Negocios aliados'], ['itinerarios', 'Itinerarios'], ['plan', 'Crear itinerario por días'], ['descanso', 'Mapa ¿Necesitas un descanso?'],
+    ['negocios', 'Negocios aliados'], ['itinerarios', 'Itinerarios'], ['plan', 'Crear itinerario por días'], ['descanso', 'Mapa ¿Para dónde vamos?'],
     ...catalog.businesses.map((b) => [`negocio/${b.id}`, `Negocio: ${b.name}`]),
     ...(catalog.promotions || []).map((p) => [`oferta/${p.id}`, `Oferta: ${p.title}`]),
   ], [catalog.businesses, catalog.promotions]);

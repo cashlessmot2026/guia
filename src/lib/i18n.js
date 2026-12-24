@@ -40,7 +40,7 @@ const DICT = {
   'Negocios prioritarios': ['Featured businesses', 'Negócios em destaque', 'Commerces à la une', '추천 업체', '精选商家', 'Избранные заведения'],
   'Itinerarios para ti': ['Itineraries for you', 'Roteiros para você', 'Itinéraires pour vous', '추천 일정', '为你准备的行程', 'Маршруты для вас'],
   '{n} paradas': ['{n} stops', '{n} paradas', '{n} étapes', '{n}곳', '{n} 站', 'Остановок: {n}'],
-  '¿Necesitas un descanso?': ['Need a break?', 'Precisa de uma pausa?', "Besoin d'une pause ?", '잠깐 쉬어 갈까요?', '需要休息一下吗？', 'Нужен перерыв?'],
+  '¿Para dónde vamos?': ['Where are we going?', 'Para onde vamos?', 'On va où ?', '어디로 갈까요?', '我们去哪儿？', 'Куда поедем?'],
   'Restaurantes, bares, gasolineras y más en el mapa': ['Restaurants, bars, gas stations and more on the map', 'Restaurantes, bares, postos de gasolina e mais no mapa', 'Restaurants, bars, stations-service et plus sur la carte', '지도에서 식당, 바, 주유소 등을 찾아보세요', '在地图上查找餐厅、酒吧、加油站等', 'Рестораны, бары, заправки и не только — на карте'],
   'Ver el mapa': ['Open the map', 'Ver o mapa', 'Voir la carte', '지도 보기', '查看地图', 'Открыть карту'],
   '¿Necesitas ayuda?': ['Need help?', 'Precisa de ajuda?', "Besoin d'aide ?", '도움이 필요하세요?', '需要帮助吗？', 'Нужна помощь?'],

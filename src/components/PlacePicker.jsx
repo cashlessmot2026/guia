@@ -5,7 +5,7 @@ import { formatRange, placeName, priceOf } from '../lib/planner.js';
 
 const fold = (text) => String(text || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
-// Lista de los lugares del mapa "¿Necesitas un descanso?" para elegir varios.
+// Lista de los lugares del mapa "¿Para dónde vamos?" para elegir varios.
 // `tagOf(id)` devuelve un aviso corto opcional (por ejemplo "Día 2").
 export default function PlacePicker({ points, categories, selected, onToggle, tagOf }) {
   const { catalog, t, tr } = useApp();

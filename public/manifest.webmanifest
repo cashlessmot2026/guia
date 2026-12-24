@@ -17,7 +17,7 @@
   ],
   "shortcuts": [
     { "name": "Mi Ruta", "url": "./#/mapa", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
-    { "name": "¿Necesitas un descanso?", "url": "./#/descanso", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "¿Para dónde vamos?", "url": "./#/descanso", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
     { "name": "Itinerarios", "url": "./#/itinerarios", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
   ]
 }

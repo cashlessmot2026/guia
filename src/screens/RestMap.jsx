@@ -57,7 +57,7 @@ export default function RestMap({ query }) {
 
   return (
     <div className="screen rest-screen">
-      <PageHeader title={page ? tr(page, 'title') : t('¿Necesitas un descanso?')} />
+      <PageHeader title={page ? tr(page, 'title') : t('¿Para dónde vamos?')} />
       <div className="pad">
         <label className="search-pill on-light">
           <Search size={20} />

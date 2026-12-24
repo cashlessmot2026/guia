@@ -1,5 +1,5 @@
 // Planificador por días: arma un itinerario con los puntos del mapa
-// "¿Necesitas un descanso?" (catalog.restPoints). Todo es cálculo puro, sin
+// "¿Para dónde vamos?" (catalog.restPoints). Todo es cálculo puro, sin
 // red ni React, para que funcione sin conexión y se pueda probar con `npm test`.
 import { distanceKm } from './geo.js';
 

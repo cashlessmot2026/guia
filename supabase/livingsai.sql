@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Livingsai · tablas nuevas (menú "Living San Andrés", banners, mapa
--- "¿Necesitas un descanso?" y traductor Kriol raizal). Ejecuta este archivo completo en el
+-- "¿Para dónde vamos?" y traductor Kriol raizal). Ejecuta este archivo completo en el
 -- SQL Editor de Supabase DESPUÉS de schema.sql. Se puede ejecutar varias
 -- veces: no borra ni sobrescribe lo que edites desde el Panel Admin (si ya lo
 -- ejecutaste antes, vuelve a ejecutarlo para crear el traductor Kriol).
@@ -262,9 +262,9 @@ Si yu leta — Hasta luego', 'https://images.unsplash.com/photo-1515238152791-82
 🌊 Las salidas en lancha dependen del estado del mar: confirma con operadores autorizados.
 💵 Lleva algo de efectivo; no todos los negocios reciben tarjeta.
 🚑 Emergencias: línea 123.', 'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=1000&q=80', null, 5, true, '{"en":{"title":"Island tips","subtitle":"Travel with peace of mind","body":"☀️ The sun is strong: wear sunscreen and a hat and drink water often.\n💧 Prefer bottled water.\n🪸 Don''t touch or step on corals and don''t feed the fish.\n🛺 If you rent a buggy or scooter: don''t park in the downtown area, use the paid parking lot and plan fuel within your route.\n🌊 Boat trips depend on sea conditions: check with authorized operators.\n💵 Carry some cash; not every business takes cards.\n🚑 Emergencies: dial 123."},"pt":{"title":"Dicas da ilha"},"fr":{"title":"Conseils de l''île"},"ko":{"title":"섬 여행 팁"},"zh":{"title":"海岛小贴士"},"ru":{"title":"Советы по острову"}}'::jsonb),
-  ('descanso', null, 'page', '¿Necesitas un descanso?', 'Restaurantes, bares, gasolineras y más', '☕', 'blue', '🛑 No parquees en la zona centro. Hay un parqueadero pago (búscalo en el mapa como "Parqueadero").
+  ('descanso', null, 'page', '¿Para dónde vamos?', 'Restaurantes, bares, gasolineras y más', '☕', 'blue', '🛑 No parquees en la zona centro. Hay un parqueadero pago (búscalo en el mapa como "Parqueadero").
 ⛽ Calcula la gasolina dentro de tu recorrido.
-🆘 Servicio de desvare a domicilio en toda la isla: +57 315 303 9469.', null, null, 99, true, '{"en":{"title":"Need a break?","subtitle":"Restaurants, bars, gas stations and more","body":"🛑 Don''t park in the downtown area. There is a paid parking lot (find it on the map as \"Parking\").\n⛽ Plan fuel within your route.\n🆘 Roadside assistance anywhere on the island: +57 315 303 9469."},"pt":{"title":"Precisa de uma pausa?"},"fr":{"title":"Besoin d''une pause ?"},"ko":{"title":"잠깐 쉬어 갈까요?"},"zh":{"title":"需要休息一下吗？"},"ru":{"title":"Нужен перерыв?"}}'::jsonb),
+🆘 Servicio de desvare a domicilio en toda la isla: +57 315 303 9469.', null, null, 99, true, '{"en":{"title":"Where are we going?","subtitle":"Restaurants, bars, gas stations and more","body":"🛑 Don''t park in the downtown area. There is a paid parking lot (find it on the map as \"Parking\").\n⛽ Plan fuel within your route.\n🆘 Roadside assistance anywhere on the island: +57 315 303 9469."},"pt":{"title":"Para onde vamos?"},"fr":{"title":"On va où ?"},"ko":{"title":"어디로 갈까요?"},"zh":{"title":"我们去哪儿？"},"ru":{"title":"Куда поедем?"}}'::jsonb),
   ('historia', 'welcome', 'tile', 'Historia corta de San Andrés', 'De refugio caribeño a destino del mundo', '📜', 'blue', 'San Andrés forma parte del archipiélago de San Andrés, Providencia y Santa Catalina, en el mar Caribe, mucho más cerca de Centroamérica que del continente colombiano.
 
 En el siglo XVII llegaron colonos ingleses puritanos a las islas, y con ellos personas africanas esclavizadas. De esa mezcla nació el pueblo raizal, con su propia lengua —el kriol—, su fe bautista y una cultura caribeña única.

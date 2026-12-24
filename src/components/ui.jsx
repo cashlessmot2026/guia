@@ -50,7 +50,7 @@ export function BottomNav({ active, desktopOnly = false }) {
 
 const FOOTER_LINKS = [
   ['Explorar lugares', 'explorar'], ['Itinerarios', 'itinerarios'], ['Negocios aliados', 'negocios'],
-  ['¿Necesitas un descanso?', 'descanso'], ['Traductor Kriol', 'kriol'], ['Mi Ruta', 'mapa'],
+  ['¿Para dónde vamos?', 'descanso'], ['Traductor Kriol', 'kriol'], ['Mi Ruta', 'mapa'],
 ];
 
 export function SiteFooter({ desktopOnly = false }) {

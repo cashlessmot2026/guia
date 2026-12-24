@@ -15,7 +15,7 @@ const byOrder = (a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0);
 const slugify = (text) => String(text || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 const TONES = [['yellow', 'Amarillo'], ['blue', 'Azul'], ['white', 'Blanco']];
 const LINKS = [
-  ['', 'Sin enlace (muestra el contenido)'], ['descanso', 'Mapa ¿Necesitas un descanso?'], ['explorar', 'Explorar lugares'], ['itinerarios', 'Itinerarios'],
+  ['', 'Sin enlace (muestra el contenido)'], ['descanso', 'Mapa ¿Para dónde vamos?'], ['explorar', 'Explorar lugares'], ['itinerarios', 'Itinerarios'],
   ['negocios', 'Negocios aliados'], ['mapa', 'Mi Ruta'], ['viaje', 'Mi Viaje'],
 ];
 
@@ -268,7 +268,7 @@ function BannersAdmin() {
   const [editing, setEditing] = useState(null);
   return (
     <>
-      <p className="hint">Los banners activos rotan en Inicio, debajo de “¿Necesitas un descanso?”.</p>
+      <p className="hint">Los banners activos rotan en Inicio, debajo de “¿Para dónde vamos?”.</p>
       <div className="adm-card list-card">
         {banners.map((b, i) => (
           <div key={b.id} className={`adm-row ${b.active ? '' : 'is-off'}`}>

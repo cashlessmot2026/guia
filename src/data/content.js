@@ -192,14 +192,14 @@ Si yu leta — See you later` },
     }),
   },
 
-  // Página del mapa "¿Necesitas un descanso?" (no aparece como tarjeta)
+  // Página del mapa "¿Para dónde vamos?" (no aparece como tarjeta)
   {
     id: 'descanso', parentId: null, kind: 'page', emoji: '☕', tone: 'blue', sortOrder: 99, active: true,
-    title: '¿Necesitas un descanso?', subtitle: 'Restaurantes, bares, gasolineras y más', image: '', link: '',
+    title: '¿Para dónde vamos?', subtitle: 'Restaurantes, bares, gasolineras y más', image: '', link: '',
     body: `🛑 No parquees en la zona centro. Hay un parqueadero pago (búscalo en el mapa como "Parqueadero").
 ⛽ Calcula la gasolina dentro de tu recorrido.
 🆘 Servicio de desvare a domicilio en toda la isla: +57 315 303 9469.`,
-    i18n: i18n(names('Need a break?', 'Precisa de uma pausa?', "Besoin d'une pause ?", '잠깐 쉬어 갈까요?', '需要休息一下吗？', 'Нужен перерыв?'), {
+    i18n: i18n(names('Where are we going?', 'Para onde vamos?', 'On va où ?', '어디로 갈까요?', '我们去哪儿？', 'Куда поедем?'), {
       en: { subtitle: 'Restaurants, bars, gas stations and more', body: `🛑 Don't park in the downtown area. There is a paid parking lot (find it on the map as "Parking").
 ⛽ Plan fuel within your route.
 🆘 Roadside assistance anywhere on the island: +57 315 303 9469.` },

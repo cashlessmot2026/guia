@@ -14,7 +14,7 @@ const RANGES = [[7, '7 días'], [30, '30 días'], [90, '90 días'], [364, '1 añ
 const PAGES = {
   inicio: 'Inicio', itinerarios: 'Itinerarios', itinerario: 'Itinerario', crear: 'Personalizar paradas', plan: 'Planea tu viaje por días', mapa: 'Mi Ruta (mapa)',
   viaje: 'Mi Viaje', negocios: 'Negocios aliados', negocio: 'Negocio', lugar: 'Lugar', explorar: 'Explorar lugares', favoritos: 'Mis favoritos',
-  reservas: 'Mis reservas', seccion: 'Sección', descanso: '¿Necesitas un descanso?', kriol: 'Traductor Kriol',
+  reservas: 'Mis reservas', seccion: 'Sección', descanso: '¿Para dónde vamos?', kriol: 'Traductor Kriol',
 };
 const DEVICES = { celular: 'Celular', tablet: 'Tablet', computador: 'Computador' };
 const nf = new Intl.NumberFormat('es-CO');
